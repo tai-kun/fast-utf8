@@ -1,69 +1,73 @@
-import { bench, describe } from "vitest";
+import { test } from "vite-plus/test";
 
-import FastUtf8 from "../src/fast-utf8.js";
+import { FastUtf8 } from "../src/fast-utf8.js";
 
-// テキストデータの準備
-const shortText = "こんにちは、世界！"; // 内部バッファーに収まるサイズ
-const longText = "FastUtf8のパフォーマンステスト用文字列".repeat(100); // バッファーを超えるサイズ
+const shortText = "こんにちは、世界！";
+const longText = "FastUtf8のパフォーマンステスト用文字列".repeat(100);
 const encodedBytes = new TextEncoder().encode(shortText);
 
-// インスタンスの準備
 const nativeEncoder = new TextEncoder();
 const nativeDecoder = new TextDecoder();
-const fastUtf8 = new FastUtf8({ allocateSize: 1024, caching: false });
-const fastUtf8Cached = new FastUtf8({ allocateSize: 1024, caching: true });
-
-// バッファーを再利用するエンコード
-describe("1. encode: Buffer reuse", () => {
-  bench("Native", () => {
-    nativeEncoder.encode(shortText);
-  });
-
-  bench("FastUtf8", () => {
-    fastUtf8.encode(shortText);
-  });
+const fastUtf8 = new FastUtf8({
+  caching: false,
+  allocateSize: 1024,
+});
+const fastUtf8Cached = new FastUtf8({
+  caching: true,
+  allocateSize: 1024,
 });
 
-// キャッシュが見つかるときのエンコード
-describe("2. encode: Cache Hit", () => {
-  bench("Native", () => {
-    nativeEncoder.encode(shortText);
-  });
-
-  bench("FastUtf8", () => {
-    fastUtf8Cached.encode(shortText);
-  });
+test("1. encode: Buffer reuse", async ({ bench }) => {
+  await bench.compare(
+    bench("Native", () => {
+      nativeEncoder.encode(shortText);
+    }),
+    bench("FastUtf8", () => {
+      fastUtf8.encode(shortText);
+    }),
+  );
 });
 
-// バッファーを再利用できないエンコード
-describe("3. encode: No Buffer", () => {
-  bench("Native", () => {
-    nativeEncoder.encode(longText);
-  });
-
-  bench("FastUtf8", () => {
-    fastUtf8.encode(longText);
-  });
+test("2. encode: Cache Hit", async ({ bench }) => {
+  await bench.compare(
+    bench("Native", () => {
+      nativeEncoder.encode(shortText);
+    }),
+    bench("FastUtf8", () => {
+      fastUtf8Cached.encode(shortText);
+    }),
+  );
 });
 
-// デコード
-describe("4. decode", () => {
-  bench("Native", () => {
-    nativeDecoder.decode(encodedBytes);
-  });
-
-  bench("FastUtf8", () => {
-    fastUtf8.decode(encodedBytes);
-  });
+test("3. encode: No Buffer", async ({ bench }) => {
+  await bench.compare(
+    bench("Native", () => {
+      nativeEncoder.encode(longText);
+    }),
+    bench("FastUtf8", () => {
+      fastUtf8.encode(longText);
+    }),
+  );
 });
 
-// 検証
-describe("5. isValidUtf8", () => {
-  bench("String", () => {
-    fastUtf8.isValidUtf8(shortText);
-  });
+test("4. decode", async ({ bench }) => {
+  await bench.compare(
+    bench("Native", () => {
+      nativeDecoder.decode(encodedBytes);
+    }),
+    bench("FastUtf8", () => {
+      fastUtf8.decode(encodedBytes);
+    }),
+  );
+});
 
-  bench("Bytes", () => {
-    fastUtf8.isValidUtf8(encodedBytes);
-  });
+test("5. isValidUtf8", async ({ bench }) => {
+  await bench.compare(
+    bench("String", () => {
+      fastUtf8.isValidUtf8(shortText);
+    }),
+    bench("Bytes", () => {
+      fastUtf8.isValidUtf8(encodedBytes);
+    }),
+  );
 });

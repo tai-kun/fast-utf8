@@ -1,19 +1,21 @@
-import { describe, test } from "vitest";
+import { test, describe } from "vite-plus/test";
 
-import FastUtf8, { type ICacheMap } from "../src/fast-utf8.js";
-import LatestOneCacheMap from "../src/latest-one-cache-map.js";
+import { FastUtf8 } from "../src/fast-utf8.js";
+import type { ICacheMap } from "../src/fast-utf8.js";
+import { LatestOneCacheMap } from "../src/latest-one-cache-map.js";
 
-/**
- * `get` と `set` の呼び出しを記録するキャッシュの二重化です。
- * 外部実装との連携を検証するために使用します。
- */
+interface RecordingCalls {
+  get: string[];
+  set: [string, Uint8Array][];
+}
+
 class RecordingCacheMap implements ICacheMap {
-  public readonly calls: { get: string[]; set: [string, Uint8Array][] } = {
+  public readonly calls: RecordingCalls = {
     get: [],
     set: [],
   };
 
-  private store = new Map<string, Uint8Array<ArrayBuffer>>();
+  private readonly store = new Map<string, Uint8Array<ArrayBuffer>>();
 
   public get(text: string): Uint8Array<ArrayBuffer> | null {
     this.calls.get.push(text);
@@ -30,12 +32,26 @@ class RecordingCacheMap implements ICacheMap {
   }
 }
 
+class ThrowingCacheMap implements ICacheMap {
+  public get(): Uint8Array<ArrayBuffer> | null {
+    throw new Error("get failed");
+  }
+
+  public set(): void {
+    throw new Error("set failed");
+  }
+
+  public clear(): void {
+    throw new Error("clear failed");
+  }
+}
+
 describe("decode", () => {
   test.for<[string, number[]]>([
     ["abc", [0x61, 0x62, 0x63]],
     ["あ", [0xe3, 0x81, 0x82]],
     ["", []],
-    ["�", [0xef, 0xbf, 0xbd]],
+    ["\uFFFD", [0xef, 0xbf, 0xbd]],
   ])("%s に変換する", ([expected, bytes], { expect }) => {
     // 準備
     const sut = new FastUtf8();
@@ -86,7 +102,7 @@ describe("decode", () => {
     const sut = new FastUtf8({ strict: true });
     const input = new Uint8Array(bytes);
 
-    // 実行と検証
+    // 実行・検証
     expect(() => sut.decode(input)).toThrow();
   });
 });
@@ -109,7 +125,10 @@ describe("encode", () => {
 
   test("長い文字列も正しく符号化する", ({ expect }) => {
     // 準備
-    const sut = new FastUtf8({ allocateSize: 8, caching: false });
+    const sut = new FastUtf8({
+      caching: false,
+      allocateSize: 8,
+    });
     const input = "a".repeat(500);
 
     // 実行
@@ -128,7 +147,6 @@ describe("encode", () => {
     const result = sut.encode(input);
 
     // 検証
-    expect(input.isWellFormed()).toBe(false);
     expect(result).toStrictEqual(new Uint8Array([0xef, 0xbf, 0xbd]));
   });
 
@@ -145,19 +163,38 @@ describe("encode", () => {
     expect(second).toStrictEqual(first);
     expect(second).not.toBe(first);
   });
+
+  test("unsafeBuffer を指定した場合はそのバッファーを再利用して符号化する", ({ expect }) => {
+    // 準備
+    const sharedBuffer = new Uint8Array(16);
+    const sut = new FastUtf8({
+      caching: false,
+      unsafeBuffer: sharedBuffer,
+    });
+
+    // 実行
+    const result = sut.encode("abc");
+
+    // 検証
+    expect(result).toStrictEqual(new Uint8Array([0x61, 0x62, 0x63]));
+    expect(sharedBuffer.subarray(0, 3)).toStrictEqual(new Uint8Array([0x61, 0x62, 0x63]));
+  });
 });
 
 describe("encodeInto", () => {
   test("十分な大きさの書き込み先に書き込む", ({ expect }) => {
     // 準備
-    const sut = new FastUtf8();
+    const sut = new FastUtf8({ strict: true });
     const destination = new Uint8Array(1);
 
     // 実行
     const result = sut.encodeInto("a", destination);
 
     // 検証
-    expect(result).toStrictEqual({ read: 1, written: 1 });
+    expect(result).toStrictEqual({
+      read: 1,
+      written: 1,
+    });
     expect(destination[0]).toBe(0x61);
   });
 
@@ -170,7 +207,10 @@ describe("encodeInto", () => {
     const result = sut.encodeInto("abc", destination);
 
     // 検証
-    expect(result).toStrictEqual({ read: 1, written: 1 });
+    expect(result).toStrictEqual({
+      read: 1,
+      written: 1,
+    });
     expect(destination[0]).toBe(0x61);
   });
 
@@ -206,6 +246,23 @@ describe("countBytes", () => {
     expect(result).toBe(expected);
   });
 
+  test("キャッシュ済みの文字列はキャッシュからバイト数を返す", ({ expect }) => {
+    // 準備
+    const cache = new RecordingCacheMap();
+    const sut = new FastUtf8({
+      caching: true,
+      cacheMap: cache,
+    });
+    sut.encode("hello");
+
+    // 実行
+    const result = sut.countBytes("hello");
+
+    // 検証
+    expect(result).toBe(5);
+    expect(cache.calls.set.length).toBe(1);
+  });
+
   test("安全な文字数を超えても正しく数える", ({ expect }) => {
     // 準備
     const sut = new FastUtf8({ allocateSize: 1024 });
@@ -233,7 +290,7 @@ describe("countBytes", () => {
 describe("isValidUtf8", () => {
   test.for<[string, Uint8Array, boolean]>([
     ["空のバイト列", new Uint8Array([]), true],
-    ["ASCII", new Uint8Array([0x61]), true],
+    ["ascii", new Uint8Array([0x61]), true],
     ["不正なバイト", new Uint8Array([0xff]), false],
     ["不完全な列", new Uint8Array([0xe3, 0x81]), false],
   ])("%s を判定する", ([_label, input, expected], { expect }) => {
@@ -320,7 +377,10 @@ describe("キャッシュ", () => {
 
   test("境界の長さでも正しく符号化する", ({ expect }) => {
     // 準備
-    const sut = new FastUtf8({ allocateSize: 1024, caching: true });
+    const sut = new FastUtf8({
+      caching: true,
+      allocateSize: 1024,
+    });
     const input = "A".repeat(Math.floor(1024 / 3));
 
     // 実行
@@ -348,7 +408,10 @@ describe("キャッシュ", () => {
   test("独自実装の get と set を使う", ({ expect }) => {
     // 準備
     const cache = new RecordingCacheMap();
-    const sut = new FastUtf8({ caching: true, cacheMap: cache });
+    const sut = new FastUtf8({
+      caching: true,
+      cacheMap: cache,
+    });
 
     // 実行
     sut.encode("external");
@@ -373,12 +436,29 @@ describe("キャッシュ", () => {
     // 検証
     expect(result).toStrictEqual(new TextEncoder().encode(input));
   });
+
+  test("キャッシュ実装が例外を投げてもエンコードは成功する", ({ expect }) => {
+    // 準備
+    const sut = new FastUtf8({
+      caching: true,
+      cacheMap: new ThrowingCacheMap(),
+    });
+
+    // 実行
+    const result = sut.encode("fallback");
+
+    // 検証
+    expect(result).toStrictEqual(new TextEncoder().encode("fallback"));
+  });
 });
 
 describe("clone", () => {
   test("厳格さと BOM の扱いを引き継ぐ", ({ expect }) => {
     // 準備
-    const sut = new FastUtf8({ strict: true, ignoreBOM: true });
+    const sut = new FastUtf8({
+      strict: true,
+      ignoreBOM: true,
+    });
 
     // 実行
     const cloned = sut.clone();
@@ -405,7 +485,10 @@ describe("clone", () => {
   test("省略した場合は保存先を共有する", ({ expect }) => {
     // 準備
     const cache = new RecordingCacheMap();
-    const sut = new FastUtf8({ caching: true, cacheMap: cache });
+    const sut = new FastUtf8({
+      caching: true,
+      cacheMap: cache,
+    });
     sut.encode("shared");
 
     // 実行
@@ -419,10 +502,16 @@ describe("clone", () => {
 
   test("上書きした項目だけが変わる", ({ expect }) => {
     // 準備
-    const sut = new FastUtf8({ strict: false, caching: true });
+    const sut = new FastUtf8({
+      strict: false,
+      caching: true,
+    });
 
     // 実行
-    const cloned = sut.clone({ strict: true, caching: false });
+    const cloned = sut.clone({
+      strict: true,
+      caching: false,
+    });
 
     // 検証
     expect(cloned.strict).toBe(true);
