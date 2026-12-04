@@ -1,6 +1,6 @@
-import { describe, test } from "vitest";
+import { test, describe } from "vite-plus/test";
 
-import LatestOneCacheMap from "../src/latest-one-cache-map.js";
+import { LatestOneCacheMap } from "../src/latest-one-cache-map.js";
 
 describe("保存と取得", () => {
   test("保存した値を取得できる", ({ expect }) => {

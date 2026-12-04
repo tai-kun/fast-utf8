@@ -1,30 +1,18 @@
+// oxlint-disable no-console
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-/**
- * 計測する環境の一覧です。
- */
 const ENVIRONMENTS = ["node", "chromium", "firefox", "webkit"] as const;
 
-/**
- * 計測する環境です。
- */
 type Environment = (typeof ENVIRONMENTS)[number];
 
-/**
- * パッケージのルートディレクトリーです。
- */
 const packageRoot = resolve(import.meta.dirname, "..");
 
-/**
- * コマンドライン引数から計測する環境を求めます。
- *
- * 引数が無い場合はすべての環境を対象にします。
- *
- * @param args 受け取った引数の一覧です。
- * @returns 計測する環境の一覧です。
- */
+function isEnvironment(value: string): value is Environment {
+  return (ENVIRONMENTS as readonly string[]).includes(value);
+}
+
 function parseArgs(args: string[]): Environment[] {
   if (args.length === 0) {
     return [...ENVIRONMENTS];
@@ -45,22 +33,6 @@ function parseArgs(args: string[]): Environment[] {
   return environments;
 }
 
-/**
- * 文字列が計測対象の環境かどうかを判定します。
- *
- * @param value 判定する値です。
- * @returns 環境の場合は true を返します。
- */
-function isEnvironment(value: string): value is Environment {
-  return (ENVIRONMENTS as readonly string[]).includes(value);
-}
-
-/**
- * 日時から出力先の名前を作ります。
- *
- * @param date 基準にする日時です。
- * @returns `YYYYMMDD-HHmmss` 形式の名前です。
- */
 function formatTimestamp(date: Date): string {
   const year = String(date.getFullYear());
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -72,32 +44,34 @@ function formatTimestamp(date: Date): string {
   return `${year}${month}${day}-${hours}${minutes}${seconds}`;
 }
 
-/**
- * 指定した環境でベンチマークを計測します。
- *
- * 結果は JSON 形式で出力先に保存します。
- *
- * @param environment 計測する環境です。
- * @param outputDir 結果の出力先ディレクトリーです。
- * @returns 成功した場合は true を返します。
- */
 function runBenchmark(environment: Environment, outputDir: string): boolean {
   const config =
-    environment === "node" ? "./.config/vitest.server.ts" : "./.config/vitest.client.ts";
+    environment === "node" ? "./.config/vite.node.config.ts" : "./.config/vite.browser.config.ts";
   const outputJson = resolve(outputDir, `${environment}.json`);
-  const vitestCli = resolve(packageRoot, "node_modules", "vitest", "vitest.mjs");
+  const env: NodeJS.ProcessEnv = { ...process.env };
+
+  if (environment !== "node") {
+    env["BENCH_BROWSER"] = environment;
+  }
 
   const result = spawnSync(
-    process.execPath,
-    [vitestCli, "bench", "--run", "--config", config, "--outputJson", outputJson],
+    "pnpm",
+    [
+      "exec",
+      "vp",
+      "test",
+      "bench",
+      "--run",
+      "--config",
+      config,
+      "--reporter=json",
+      "--outputFile",
+      outputJson,
+    ],
     {
       cwd: packageRoot,
+      env,
       stdio: "inherit",
-      env: {
-        ...process.env,
-        // ブラウザー環境では 1 つに絞って計測します。
-        ...(environment === "node" ? {} : { BENCH_BROWSER: environment }),
-      },
     },
   );
 
@@ -117,14 +91,6 @@ function runBenchmark(environment: Environment, outputDir: string): boolean {
   return true;
 }
 
-/**
- * すべての環境でベンチマークを計測します。
- *
- * 正確に測るために逐次実行します。
- *
- * @param environments 計測する環境の一覧です。
- * @returns 終了コードです。
- */
 function main(environments: Environment[]): number {
   const outputDir = resolve(packageRoot, ".tmp", "benchmarks", formatTimestamp(new Date()));
   mkdirSync(outputDir, { recursive: true });
