@@ -1,71 +1,68 @@
+// oxlint-disable no-console
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-/**
- * 計測環境の一覧です。
- */
 const ENVIRONMENTS = ["node", "chromium", "firefox", "webkit"] as const;
 
-/**
- * 計測環境です。
- */
 type Environment = (typeof ENVIRONMENTS)[number];
 
-/**
- * 環境ごとの見出し情報です。
- */
-const ENVIRONMENT_HEADINGS: Record<Environment, { anchor: string; label: string }> = {
-  node: { anchor: "nodejs", label: "Node.js" },
-  chromium: { anchor: "chromium", label: "Chromium" },
-  firefox: { anchor: "firefox", label: "Firefox" },
-  webkit: { anchor: "webkit", label: "WebKit" },
-};
-
-/**
- * ベンチマーク 1 件分の結果です。
- */
-interface BenchmarkEntry {
-  readonly name: string;
-  readonly hz: number;
-  readonly mean: number;
+interface EnvironmentHeading {
+  readonly label: string;
+  readonly anchor: string;
 }
 
-/**
- * 同じ `describe` でまとめられた結果です。
- */
+const ENVIRONMENT_HEADINGS: Record<Environment, EnvironmentHeading> = {
+  node: {
+    label: "Node.js",
+    anchor: "nodejs",
+  },
+  webkit: {
+    label: "WebKit",
+    anchor: "webkit",
+  },
+  firefox: {
+    label: "Firefox",
+    anchor: "firefox",
+  },
+  chromium: {
+    label: "Chromium",
+    anchor: "chromium",
+  },
+};
+
+interface BenchmarkEntry {
+  readonly hz: number;
+  readonly mean: number;
+  readonly name: string;
+}
+
 interface BenchmarkGroup {
   readonly title: string;
   readonly entries: BenchmarkEntry[];
 }
 
-/**
- * 1 環境分の計測結果です。
- */
 interface BenchmarkReport {
   readonly groups: BenchmarkGroup[];
 }
 
-/**
- * サイトのルートディレクトリーです。
- */
-const websiteRoot = resolve(import.meta.dirname, "..");
-
-/**
- * 値がレコードかどうかを判定します。
- *
- * @param value 判定する値です。
- * @returns レコードの場合は true を返します。
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+interface LocaleText {
+  readonly tie: string;
+  readonly mean: string;
+  readonly note: string;
+  readonly empty: string;
+  readonly title: string;
+  readonly hzUnit: string;
+  readonly generated: string;
+  readonly comparison: string;
+  readonly throughput: string;
+  readonly description: string;
+  readonly implementation: string;
+  readonly faster: (ratio: string) => string;
+  readonly intro: (version: string, measured: string) => string;
 }
 
-/**
- * 未知の値を文字列として読み取ります。
- *
- * @param value 読み取る値です。
- * @returns 文字列です。
- */
+const websiteRoot = resolve(import.meta.dirname, "..");
+
 function asString(value: unknown): string {
   if (typeof value !== "string") {
     throw new Error("文字列ではありません。");
@@ -74,12 +71,6 @@ function asString(value: unknown): string {
   return value;
 }
 
-/**
- * 未知の値を数値として読み取ります。
- *
- * @param value 読み取る値です。
- * @returns 数値です。
- */
 function asNumber(value: unknown): number {
   if (typeof value !== "number" || Number.isNaN(value)) {
     throw new Error("数値ではありません。");
@@ -88,60 +79,100 @@ function asNumber(value: unknown): number {
   return value;
 }
 
-/**
- * 計測結果の JSON を結果の一覧に変換します。
- *
- * @param raw JSON を解釈した値です。
- * @returns 結果の一覧です。
- */
+function parseMean(value: unknown): number {
+  if (typeof value !== "object" || value === null || !("mean" in value)) {
+    throw new Error("ベンチマーク結果の形式が正しくありません。");
+  }
+
+  return asNumber(value.mean);
+}
+
+function parseTask(task: unknown): BenchmarkEntry {
+  if (
+    typeof task !== "object" ||
+    task === null ||
+    !("name" in task) ||
+    !("latency" in task) ||
+    !("throughput" in task)
+  ) {
+    throw new Error("ベンチマーク結果の形式が正しくありません。");
+  }
+
+  return {
+    hz: parseMean(task.throughput),
+    mean: parseMean(task.latency),
+    name: asString(task.name),
+  };
+}
+
+function parseBenchmark(benchmark: unknown): BenchmarkGroup {
+  if (
+    typeof benchmark !== "object" ||
+    benchmark === null ||
+    !("name" in benchmark) ||
+    !("tasks" in benchmark) ||
+    !Array.isArray(benchmark.tasks)
+  ) {
+    throw new Error("ベンチマーク結果の形式が正しくありません。");
+  }
+
+  const tasks: readonly unknown[] = benchmark.tasks;
+
+  return {
+    title: asString(benchmark.name),
+    entries: tasks.map(parseTask),
+  };
+}
+
 function parseReport(raw: unknown): BenchmarkReport {
-  if (!isRecord(raw) || !Array.isArray(raw["files"])) {
+  if (
+    typeof raw !== "object" ||
+    raw === null ||
+    !("testResults" in raw) ||
+    !Array.isArray(raw.testResults)
+  ) {
     throw new Error("ベンチマーク結果の形式が正しくありません。");
   }
 
   const groups: BenchmarkGroup[] = [];
+  const testResults: readonly unknown[] = raw.testResults;
 
-  for (const file of raw["files"]) {
-    if (!isRecord(file) || !Array.isArray(file["groups"])) {
+  for (const testResult of testResults) {
+    if (
+      typeof testResult !== "object" ||
+      testResult === null ||
+      !("assertionResults" in testResult) ||
+      !Array.isArray(testResult.assertionResults)
+    ) {
       throw new Error("ベンチマーク結果の形式が正しくありません。");
     }
 
-    for (const group of file["groups"]) {
-      if (!isRecord(group) || !Array.isArray(group["benchmarks"])) {
+    const assertionResults: readonly unknown[] = testResult.assertionResults;
+
+    for (const assertion of assertionResults) {
+      if (typeof assertion !== "object" || assertion === null) {
         throw new Error("ベンチマーク結果の形式が正しくありません。");
       }
 
-      const entries: BenchmarkEntry[] = [];
-
-      for (const benchmark of group["benchmarks"]) {
-        if (!isRecord(benchmark)) {
-          throw new Error("ベンチマーク結果の形式が正しくありません。");
-        }
-
-        entries.push({
-          name: asString(benchmark["name"]),
-          hz: asNumber(benchmark["hz"]),
-          mean: asNumber(benchmark["mean"]),
-        });
+      if (!("benchmarks" in assertion) || !Array.isArray(assertion.benchmarks)) {
+        continue;
       }
 
-      // `fullName` は `ファイル名 > 見出し` の形式です。見出しだけを使います。
-      const fullName = asString(group["fullName"]);
-      const title = fullName.split(">").at(-1)?.trim() ?? fullName;
+      const benchmarks: readonly unknown[] = assertion.benchmarks;
 
-      groups.push({ title, entries });
+      for (const benchmark of benchmarks) {
+        groups.push(parseBenchmark(benchmark));
+      }
     }
   }
 
   return { groups };
 }
 
-/**
- * 最新の計測結果が入ったディレクトリーを求めます。
- *
- * @param benchmarksDir 計測結果の保存先です。
- * @returns 最新のディレクトリーの名前です。
- */
+function isEnoentError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+}
+
 function findLatestRun(benchmarksDir: string): string {
   let runs: string[] = [];
 
@@ -151,7 +182,7 @@ function findLatestRun(benchmarksDir: string): string {
       .map((entry) => entry.name)
       .sort();
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+    if (!isEnoentError(error)) {
       throw error;
     }
   }
@@ -167,12 +198,6 @@ function findLatestRun(benchmarksDir: string): string {
   return latest;
 }
 
-/**
- * 計測日時の表示名を作ります。
- *
- * @param runName `YYYYMMDD-HHmmss` 形式の名前です。
- * @returns `YYYY-MM-DD HH:mm:ss` 形式の名前です。
- */
 function formatRunName(runName: string): string {
   const matched = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(runName);
 
@@ -183,100 +208,53 @@ function formatRunName(runName: string): string {
   return `${matched[1]}-${matched[2]}-${matched[3]} ${matched[4]}:${matched[5]}:${matched[6]}`;
 }
 
-/**
- * 処理回数の表示名を作ります。
- *
- * @param hz 1 秒あたりの処理回数です。
- * @param unit 単位の表示名です。
- * @returns 表示名です。
- */
 function formatHz(hz: number, unit: string): string {
   return `${Math.round(hz).toLocaleString("en-US")} ${unit}`;
 }
 
-/**
- * 言語ごとの表示文言です。
- */
-interface LocaleText {
-  readonly title: string;
-  readonly description: string;
-  readonly generated: string;
-  readonly intro: (version: string, measured: string) => string;
-  readonly note: string;
-  readonly empty: string;
-  readonly implementation: string;
-  readonly throughput: string;
-  readonly mean: string;
-  readonly comparison: string;
-  readonly hzUnit: string;
-  readonly faster: (ratio: string) => string;
-  readonly tie: string;
-}
-
-/**
- * 日本語の表示文言です。
- */
 const JAPANESE_TEXT: LocaleText = {
-  title: "ベンチマーク",
-  description: "各実行環境での最新の計測結果です。",
-  generated:
-    "{/* このファイルは自動生成です。直接編集せず scripts/update-benchmark.ts を実行してください。 */}",
-  intro: (version, measured) =>
-    `fast-utf8 v${version} の \`benchmarks/fast-utf8.bench.ts\` を計測した結果です（計測日時: ${measured}）。`,
+  tie: "同等",
+  mean: "平均",
   note: "結果は計測したマシンやブラウザーの版数に左右されます。同じ条件で比べるときの目安にしてください。",
   empty: "計測結果がありません。",
-  implementation: "実装",
-  throughput: "処理数/秒",
-  mean: "平均",
-  comparison: "比較",
-  hzUnit: "回/秒",
+  intro: (version, measured) =>
+    `fast-utf8 v${version} の \`benchmarks/fast-utf8.bench.ts\` を計測した結果です（計測日時: ${measured}）。`,
+  title: "ベンチマーク",
   faster: (ratio) => `${ratio} 倍速い`,
-  tie: "同等",
+  hzUnit: "回/秒",
+  generated:
+    "{/* このファイルは自動生成です。直接編集せず scripts/update-benchmark.ts を実行してください。 */}",
+  comparison: "比較",
+  throughput: "処理数/秒",
+  description: "各実行環境での最新の計測結果です。",
+  implementation: "実装",
 };
 
-/**
- * 英語の表示文言です。
- */
 const ENGLISH_TEXT: LocaleText = {
-  title: "Benchmark",
-  description: "The latest measurements for each runtime.",
-  generated:
-    "{/* This file is auto-generated. Run scripts/update-benchmark.ts instead of editing it directly. */}",
-  intro: (version, measured) =>
-    `Results for \`benchmarks/fast-utf8.bench.ts\` at fast-utf8 v${version} (measured: ${measured}).`,
+  tie: "Tie",
+  mean: "Mean",
   note: "Results depend on the machine and browser versions. Use them as a rough guide for comparisons under the same conditions.",
   empty: "No measurements.",
-  implementation: "Implementation",
-  throughput: "Throughput",
-  mean: "Mean",
-  comparison: "Comparison",
-  hzUnit: "ops/sec",
+  intro: (version, measured) =>
+    `Results for \`benchmarks/fast-utf8.bench.ts\` at fast-utf8 v${version} (measured: ${measured}).`,
+  title: "Benchmark",
   faster: (ratio) => `${ratio}x faster`,
-  tie: "Tie",
+  hzUnit: "ops/sec",
+  generated:
+    "{/* This file is auto-generated. Run scripts/update-benchmark.ts instead of editing it directly. */}",
+  comparison: "Comparison",
+  throughput: "Throughput",
+  description: "The latest measurements for each runtime.",
+  implementation: "Implementation",
 };
 
-/**
- * 見出しからアンカー用の識別子を作ります。
- *
- * @param value 見出しの文字列です。
- * @returns 識別子です。
- */
 function slugify(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
 }
 
-/**
- * ページの本文を作ります。
- *
- * @param text 言語ごとの表示文言です。
- * @param packageVersion 計測した版数です。
- * @param runName 計測日時の名前です。
- * @param reports 環境ごとの結果です。
- * @returns ページの本文です。
- */
 function renderPage(
   text: LocaleText,
   packageVersion: string,
@@ -303,7 +281,7 @@ function renderPage(
     const heading = ENVIRONMENT_HEADINGS[environment];
     lines.push(`## ${heading.label} [#${heading.anchor}]`, "");
 
-    const groups = reports[environment].groups;
+    const { groups } = reports[environment];
 
     if (groups.length === 0) {
       lines.push(text.empty, "");
@@ -349,39 +327,46 @@ function renderPage(
   return `${lines.join("\n")}\n`;
 }
 
-/**
- * 最新の計測結果をサイトに書き込みます。
- *
- * @returns 終了コードです。
- */
+function readEnvironmentReport(runDir: string, environment: Environment): BenchmarkReport {
+  const raw: unknown = JSON.parse(readFileSync(resolve(runDir, `${environment}.json`), "utf8"));
+  return parseReport(raw);
+}
+
+function readPackageVersion(filePath: string): string {
+  const packageJson: unknown = JSON.parse(readFileSync(filePath, "utf8"));
+
+  if (typeof packageJson !== "object" || packageJson === null || !("version" in packageJson)) {
+    throw new Error("package.json の形式が正しくありません。");
+  }
+
+  return asString(packageJson.version);
+}
+
 function main(): number {
   const benchmarksDir = resolve(websiteRoot, "..", "packages", "fast-utf8", ".tmp", "benchmarks");
   const runName = findLatestRun(benchmarksDir);
   const runDir = resolve(benchmarksDir, runName);
+  const packageVersion = readPackageVersion(
+    resolve(websiteRoot, "..", "packages", "fast-utf8", "package.json"),
+  );
 
-  const packageJson = JSON.parse(
-    readFileSync(resolve(websiteRoot, "..", "packages", "fast-utf8", "package.json"), "utf8"),
-  ) as unknown;
-
-  if (!isRecord(packageJson)) {
-    throw new Error("package.json の形式が正しくありません。");
-  }
-
-  const packageVersion = asString(packageJson["version"]);
-
-  const reports = {} as Record<Environment, BenchmarkReport>;
-
-  for (const environment of ENVIRONMENTS) {
-    const raw = JSON.parse(readFileSync(resolve(runDir, `${environment}.json`), "utf8")) as unknown;
-    reports[environment] = parseReport(raw);
-  }
+  const reports: Record<Environment, BenchmarkReport> = {
+    node: readEnvironmentReport(runDir, "node"),
+    webkit: readEnvironmentReport(runDir, "webkit"),
+    firefox: readEnvironmentReport(runDir, "firefox"),
+    chromium: readEnvironmentReport(runDir, "chromium"),
+  };
 
   for (const [locale, text] of [
     ["ja", JAPANESE_TEXT],
     ["en", ENGLISH_TEXT],
   ] as const) {
-    const filePath = resolve(websiteRoot, "content", locale, "benchmark", "index.mdx");
-    mkdirSync(resolve(websiteRoot, "content", locale, "benchmark"), { recursive: true });
+    const benchmarkDir =
+      locale === "ja"
+        ? resolve(websiteRoot, "docs", "benchmark")
+        : resolve(websiteRoot, "docs", locale, "benchmark");
+    const filePath = resolve(benchmarkDir, "index.mdx");
+    mkdirSync(benchmarkDir, { recursive: true });
     writeFileSync(filePath, renderPage(text, packageVersion, runName, reports));
     console.log(`結果を書き込みました: ${filePath}`);
   }
@@ -389,13 +374,9 @@ function main(): number {
   return 0;
 }
 
-let exitCode = 0;
-
 try {
-  exitCode = main();
+  process.exitCode = main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
-  exitCode = 1;
+  process.exitCode = 1;
 }
-
-process.exitCode = exitCode;
