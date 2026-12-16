@@ -241,9 +241,6 @@ __screenshots__/
 .vitest-attachments/
 .vitest/
 .yomiyasu/
-skills/
 .temp-*
 .tmp-*
 !.env.example
-# scripts の node:test 用テストファイルは初期化後のリポジトリーでは追跡しません。
-scripts/**/*.test.mjs

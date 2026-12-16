@@ -5,7 +5,12 @@ env = { CI = 1 }
 
 [tasks."test:check"]
 description = "ドキュメントの静的検証を実行します。"
-run = "pnpm exec vp check"
+run = [
+  "pnpm exec vp check",
+  "pnpm exec tsc --noEmit",
+  "pnpm exec blume validate --strict",
+  "pnpm run build",
+]
 
 [tasks.check]
 description = "ドキュメントのフォーマット・lint を修復します。"
@@ -16,8 +21,8 @@ description = "ドキュメントの開発サーバーを起動します。"
 run = "pnpm exec blume dev"
 
 [tasks.update]
-description = "個別の更新処理はありません。依存関係の更新はルートで実行します。"
-run = "echo '個別の更新処理はありません。依存関係の更新はリポジトリールートで mise update を実行してください。'"
+description = "個別の更新はありません。依存関係はルートで更新します。"
+run = "echo '個別の更新はありません。依存関係はリポジトリーのルートで mise update を実行して更新してください。'"
 
 [tasks.benchmark]
 description = "最新のベンチマーク結果を docs/benchmark/index.mdx と docs/en/benchmark/index.mdx に書き込みます。"

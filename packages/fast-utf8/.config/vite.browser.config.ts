@@ -1,5 +1,6 @@
 import { defineConfig } from "vite-plus";
-import { playwright } from "vite-plus/test/browser-playwright";
+
+import { browserTestConfig } from "../../../.config/package-vite-configs.ts";
 
 type TargetBrowser = "chromium" | "firefox" | "webkit";
 
@@ -13,35 +14,27 @@ function resolveTargetBrowsers(): TargetBrowser[] {
   return ["chromium", "firefox", "webkit"];
 }
 
-const targetBrowsers = resolveTargetBrowsers();
+const baseConfig = browserTestConfig(import.meta.dirname);
+const baseTest = baseConfig.test;
+
+if (!baseTest?.browser) {
+  throw new Error("browserTestConfig must configure browser tests.");
+}
 
 export default defineConfig({
-  oxc: { target: "es2020" },
+  ...baseConfig,
   test: {
+    ...baseTest,
+    browser: {
+      ...baseTest.browser,
+      instances: resolveTargetBrowsers().map((browser) => ({ browser })),
+    },
     exclude: ["tests/**/*.server.test.ts"],
     include: ["tests/**/*.test.ts"],
-
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright(),
-      instances: targetBrowsers.map((browser) => ({
-        name: browser,
-        browser,
-      })),
-    },
     coverage: {
+      ...baseTest.coverage,
       exclude: ["src/index.ts"],
       include: ["src/**/*.ts"],
-
-      provider: "istanbul",
-      reporter: ["text", "json-summary", "html"],
-      thresholds: {
-        lines: 85,
-        branches: 85,
-        functions: 85,
-        statements: 85,
-      },
       reportsDirectory: "./coverage/browser",
     },
     benchmark: { include: ["benchmarks/**/*.bench.ts"] },
