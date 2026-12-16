@@ -33,7 +33,12 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     coverage: {
       ...baseTest.coverage,
-      exclude: ["src/index.ts", "src/node.ts", "src/bun.ts", "src/buffer-fast-utf8-base.ts"],
+      exclude: [
+        "src/index.ts",
+        "src/node.server.ts",
+        "src/bun.server.ts",
+        "src/_buffer-fast-utf8-base.server.ts",
+      ],
       include: ["src/**/*.ts"],
       reportsDirectory: "./coverage/browser",
     },

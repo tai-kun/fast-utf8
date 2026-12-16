@@ -5,5 +5,5 @@ export {
   type EncodeIntoResult,
   type FastUtf8CloneOptions,
   FastUtf8,
-} from "./fast-utf8.js";
+} from "./fast-utf8.client.js";
 export { LatestOneCacheMap } from "./latest-one-cache-map.js";

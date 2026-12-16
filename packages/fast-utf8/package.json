@@ -20,12 +20,12 @@
   "exports": {
     ".": {
       "bun": {
-        "types": "./dist/bun.d.ts",
-        "default": "./dist/bun.js"
+        "types": "./dist/bun.server.d.ts",
+        "default": "./dist/bun.server.js"
       },
       "node": {
-        "types": "./dist/node.d.ts",
-        "default": "./dist/node.js"
+        "types": "./dist/node.server.d.ts",
+        "default": "./dist/node.server.js"
       },
       "default": {
         "types": "./dist/index.d.ts",

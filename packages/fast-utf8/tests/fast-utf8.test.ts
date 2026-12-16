@@ -1,7 +1,7 @@
 import { test, describe } from "vite-plus/test";
 
-import { FastUtf8 } from "../src/fast-utf8.js";
-import type { ICacheMap } from "../src/fast-utf8.js";
+import { FastUtf8 } from "../src/fast-utf8.client.js";
+import type { ICacheMap } from "../src/fast-utf8.client.js";
 import { LatestOneCacheMap } from "../src/latest-one-cache-map.js";
 
 interface RecordingCalls {
