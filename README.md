@@ -31,6 +31,20 @@ mise web              # ドキュメントの開発サーバーを起動
 - カバレッジを取得する場合は、対象パッケージで `mise run test:coverage` を実行します。
 - ルートに `skills/<スキル名>/SKILL.md` を配置した場合、`mise run test:check` が `skills` パッケージの CLI でインストールできるかを検証します。対象のスキルがなければ成功します。
 
+## ベンチマーク
+
+`packages/fast-utf8` では Node.js 22.24.0・24.24.0・26.15.0、Bun 1.4.5、Chromium・Firefox・WebKit の 7 環境でベンチマークを計測します。ルートで `mise install` を実行すると既定の Node.js 24.24.0 と Bun 1.4.5 が入ります。Node.js 22.24.0 と 26.15.0 は `cd packages/fast-utf8 && mise run bench:setup`（または `mise install node@22.24.0 node@26.15.0`）で追加インストールします。
+
+```sh
+mise install
+cd packages/fast-utf8
+mise run bench:setup   # Node.js 22.24.0・24.24.0・26.15.0 と Bun 1.4.5 をインストールします
+mise run bench         # 全 7 環境
+mise run bench:node22  # 個別に実行する場合（node24 は bench:node でも可）
+```
+
+結果は `packages/fast-utf8/.tmp/benchmarks/<日時>/<ランタイム>.json`（`node22.json`、`node24.json`、`node26.json`、`bun.json`、`chromium.json`、`firefox.json`、`webkit.json`）に保存されます。
+
 ## リリース
 
 GitHub Actions の「リリース」ワークフローを手動で実行します。初回公開時には npm の trusted publishing の設定が必要です。

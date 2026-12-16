@@ -12,7 +12,7 @@ export default defineConfig(
         include: ["src/**/*.ts"],
         reportsDirectory: "./coverage/node",
       },
-      benchmark: { include: ["benchmarks/**/*.bench.ts"] },
+      benchmark: { include: ["benchmarks/fast-utf8.node.bench.ts"] },
     },
   }),
 );

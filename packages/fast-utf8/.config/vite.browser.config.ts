@@ -37,6 +37,6 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       reportsDirectory: "./coverage/browser",
     },
-    benchmark: { include: ["benchmarks/**/*.bench.ts"] },
+    benchmark: { include: ["benchmarks/fast-utf8.browser.bench.ts"] },
   },
 });

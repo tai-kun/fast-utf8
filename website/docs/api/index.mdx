@@ -5,6 +5,14 @@ description: クラスやオプションの一覧です。
 
 `FastUtf8` を中心に、`LatestOneCacheMap` と関連する型をまとめています。まずは[はじめに](../getting-started)で基本操作を試し、詳しい使い方は[ガイド](../guides)で確認してください。
 
+## ランタイム別エントリー [#runtime-entries]
+
+公開エントリーは `fast-utf8` のみです。通常の import は実行環境に応じて実装を自動で解決します。Node.js では実行中の Node.js のバージョンに合わせて戦略を選び、Bun とブラウザーではそれぞれの環境向けの実装を使います。
+
+```ts import.ts
+import { FastUtf8 } from "fast-utf8";
+```
+
 ## FastUtf8 [#fast-utf8]
 
 高速な UTF-8 のエンコードとデコードを提供するクラスです。内部バッファーの使い回しによって割り当てを抑えます。

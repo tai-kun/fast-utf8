@@ -26,7 +26,4 @@ run = "echo '個別の更新はありません。依存関係はリポジトリ�
 
 [tasks.benchmark]
 description = "最新のベンチマーク結果を docs/benchmark/index.mdx と docs/en/benchmark/index.mdx に書き込みます。"
-run = [
-  "node ./scripts/update-benchmark.ts",
-  "pnpm exec vp fmt docs/benchmark/index.mdx docs/en/benchmark/index.mdx",
-]
+run = "node ./scripts/update-benchmark.ts"

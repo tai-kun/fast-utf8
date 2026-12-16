@@ -1,8 +1,16 @@
 // oxlint-disable no-console
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const ENVIRONMENTS = ["node", "chromium", "firefox", "webkit"] as const;
+const ENVIRONMENTS = [
+  "node22",
+  "node24",
+  "node26",
+  "bun",
+  "chromium",
+  "firefox",
+  "webkit",
+] as const;
 
 type Environment = (typeof ENVIRONMENTS)[number];
 
@@ -12,9 +20,21 @@ interface EnvironmentHeading {
 }
 
 const ENVIRONMENT_HEADINGS: Record<Environment, EnvironmentHeading> = {
-  node: {
-    label: "Node.js",
-    anchor: "nodejs",
+  bun: {
+    label: "Bun",
+    anchor: "bun",
+  },
+  node22: {
+    label: "Node.js 22",
+    anchor: "nodejs-22",
+  },
+  node24: {
+    label: "Node.js 24",
+    anchor: "nodejs-24",
+  },
+  node26: {
+    label: "Node.js 26",
+    anchor: "nodejs-26",
   },
   webkit: {
     label: "WebKit",
@@ -173,6 +193,12 @@ function isEnoentError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 }
 
+function isCompleteRun(benchmarksDir: string, runName: string): boolean {
+  const runDir = resolve(benchmarksDir, runName);
+
+  return ENVIRONMENTS.every((environment) => existsSync(resolve(runDir, `${environment}.json`)));
+}
+
 function findLatestRun(benchmarksDir: string): string {
   let runs: string[] = [];
 
@@ -187,15 +213,21 @@ function findLatestRun(benchmarksDir: string): string {
     }
   }
 
-  const latest = runs.at(-1);
-
-  if (latest === undefined) {
+  if (runs.length === 0) {
     throw new Error(
       "計測結果がありません。先に packages/fast-utf8 で `mise run bench` を実行してください。",
     );
   }
 
-  return latest;
+  for (const runName of runs.reverse()) {
+    if (isCompleteRun(benchmarksDir, runName)) {
+      return runName;
+    }
+  }
+
+  throw new Error(
+    "7 環境すべての計測結果が揃った run がありません。先に packages/fast-utf8 で `mise run bench` を実行してください。",
+  );
 }
 
 function formatRunName(runName: string): string {
@@ -218,7 +250,7 @@ const JAPANESE_TEXT: LocaleText = {
   note: "結果は計測したマシンやブラウザーの版数に左右されます。同じ条件で比べるときの目安にしてください。",
   empty: "計測結果がありません。",
   intro: (version, measured) =>
-    `fast-utf8 v${version} の \`benchmarks/fast-utf8.bench.ts\` を計測した結果です（計測日時: ${measured}）。`,
+    `fast-utf8 v${version} の \`benchmarks/fast-utf8.*.bench.ts\` を計測した結果です（計測日時: ${measured}）。`,
   title: "ベンチマーク",
   faster: (ratio) => `${ratio} 倍速い`,
   hzUnit: "回/秒",
@@ -236,7 +268,7 @@ const ENGLISH_TEXT: LocaleText = {
   note: "Results depend on the machine and browser versions. Use them as a rough guide for comparisons under the same conditions.",
   empty: "No measurements.",
   intro: (version, measured) =>
-    `Results for \`benchmarks/fast-utf8.bench.ts\` at fast-utf8 v${version} (measured: ${measured}).`,
+    `Results for \`benchmarks/fast-utf8.*.bench.ts\` at fast-utf8 v${version} (measured: ${measured}).`,
   title: "Benchmark",
   faster: (ratio) => `${ratio}x faster`,
   hzUnit: "ops/sec",
@@ -253,6 +285,48 @@ function slugify(value: string): string {
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-+|-+$/g, "");
+}
+
+function isFullWidthCodePoint(codePoint: number): boolean {
+  return (
+    (codePoint >= 0x11_00 && codePoint <= 0x11_5f) ||
+    (codePoint >= 0x2e_80 && codePoint <= 0xa4_cf) ||
+    (codePoint >= 0xac_00 && codePoint <= 0xd7_a3) ||
+    (codePoint >= 0xf9_00 && codePoint <= 0xfa_ff) ||
+    (codePoint >= 0xfe_30 && codePoint <= 0xfe_6f) ||
+    (codePoint >= 0xff_00 && codePoint <= 0xff_60) ||
+    (codePoint >= 0xff_e0 && codePoint <= 0xff_e6)
+  );
+}
+
+function displayWidth(value: string): number {
+  let width = 0;
+
+  for (const character of value) {
+    const codePoint = character.codePointAt(0) ?? 0;
+    width += isFullWidthCodePoint(codePoint) ? 2 : 1;
+  }
+
+  return width;
+}
+
+function formatTable(header: readonly string[], rows: readonly (readonly string[])[]): string[] {
+  const widths = header.map((cell, columnIndex) =>
+    Math.max(displayWidth(cell), ...rows.map((row) => displayWidth(row[columnIndex] ?? ""))),
+  );
+  const formatRow = (cells: readonly string[]): string =>
+    `| ${cells
+      .map((cell, columnIndex) => {
+        const width = widths[columnIndex] ?? displayWidth(cell);
+        return `${cell}${" ".repeat(width - displayWidth(cell))}`;
+      })
+      .join(" | ")} |`;
+
+  return [
+    formatRow(header),
+    `| ${widths.map((width) => "-".repeat(width)).join(" | ")} |`,
+    ...rows.map(formatRow),
+  ];
 }
 
 function renderPage(
@@ -293,16 +367,12 @@ function renderPage(
         continue;
       }
 
-      lines.push(
-        `### ${group.title} [#${heading.anchor}-${slugify(group.title)}]`,
-        "",
-        `| ${text.implementation} | ${text.throughput} | ${text.mean} | ${text.comparison} |`,
-        "| --- | --- | --- | --- |",
-      );
+      lines.push(`### ${group.title} [#${heading.anchor}-${slugify(group.title)}]`, "");
 
       const winner = group.entries.reduce((a, b) => (b.hz > a.hz ? b : a));
       const slowest = group.entries.reduce((a, b) => (b.hz < a.hz ? b : a));
       const ratio = winner.hz / slowest.hz;
+      const rows: string[][] = [];
 
       for (const entry of group.entries) {
         let comparison = "—";
@@ -315,16 +385,22 @@ function renderPage(
           }
         }
 
-        lines.push(
-          `| ${entry.name} | ${formatHz(entry.hz, text.hzUnit)} | ${entry.mean.toPrecision(4)} ms | ${comparison} |`,
-        );
+        rows.push([
+          entry.name,
+          formatHz(entry.hz, text.hzUnit),
+          `${entry.mean.toPrecision(4)} ms`,
+          comparison,
+        ]);
       }
 
-      lines.push("");
+      lines.push(
+        ...formatTable([text.implementation, text.throughput, text.mean, text.comparison], rows),
+        "",
+      );
     }
   }
 
-  return `${lines.join("\n")}\n`;
+  return `${lines.join("\n").trimEnd()}\n`;
 }
 
 function readEnvironmentReport(runDir: string, environment: Environment): BenchmarkReport {
@@ -351,7 +427,10 @@ function main(): number {
   );
 
   const reports: Record<Environment, BenchmarkReport> = {
-    node: readEnvironmentReport(runDir, "node"),
+    bun: readEnvironmentReport(runDir, "bun"),
+    node22: readEnvironmentReport(runDir, "node22"),
+    node24: readEnvironmentReport(runDir, "node24"),
+    node26: readEnvironmentReport(runDir, "node26"),
     webkit: readEnvironmentReport(runDir, "webkit"),
     firefox: readEnvironmentReport(runDir, "firefox"),
     chromium: readEnvironmentReport(runDir, "chromium"),

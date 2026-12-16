@@ -3,6 +3,6 @@
   "include": ["../../../.config/global.d.ts", "../tests/**/*.server.test.ts"],
   "compilerOptions": {
     "types": ["node", "vite-plus/client"],
-    "lib": ["ES2020"]
+    "lib": ["DOM", "ES2020"]
   }
 }

@@ -5,6 +5,14 @@ description: A list of classes and options.
 
 Covers `FastUtf8` along with `LatestOneCacheMap` and related types. Try the basic operations in [Getting Started](../getting-started) first, then see the [Guides](../guides) for detailed usage.
 
+## Runtime Entries [#runtime-entries]
+
+The only public entry point is `fast-utf8`. The regular import automatically resolves to an implementation for the current runtime. In Node.js it selects a strategy based on the running Node.js version, and in Bun and browsers it uses the implementation for that environment.
+
+```ts import.ts
+import { FastUtf8 } from "fast-utf8";
+```
+
 ## FastUtf8 [#fast-utf8]
 
 A class providing fast UTF-8 encoding and decoding. Reusing an internal buffer keeps allocations low.

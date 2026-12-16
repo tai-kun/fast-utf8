@@ -1,24 +1,41 @@
 [tasks.test]
-description = "Node.js とブラウザーのテスト、静的検証を実行します。"
-run = [{ task = "test:node" }, { task = "test:browser" }, { task = "test:check" }]
+description = "Node.js・Bun・ブラウザーのテスト、静的検証を実行します。"
+run = [
+  { task = "test:node" },
+  { task = "test:bun" },
+  { task = "test:browser" },
+  { task = "test:check" },
+]
 env = { CI = 1 }
 
 [tasks."test:node"]
 description = "Node.js 向けテストを実行します。"
 run = "pnpm exec vp test --config ./.config/vite.node.config.ts"
 
+[tasks."test:bun"]
+description = "Bun 向けテストを実行します。"
+run = "bun run --bun vp test --config ./.config/vite.bun.config.ts"
+
 [tasks."test:browser"]
 description = "ブラウザー向けテストを実行します。"
 run = "pnpm exec vp test --config ./.config/vite.browser.config.ts"
 
 [tasks."test:coverage"]
-description = "Node.js とブラウザーのカバレッジを取得します。"
-run = [{ task = "test:coverage:node" }, { task = "test:coverage:browser" }]
+description = "Node.js・Bun・ブラウザーのカバレッジを取得します。"
+run = [
+  { task = "test:coverage:node" },
+  { task = "test:coverage:bun" },
+  { task = "test:coverage:browser" },
+]
 env = { CI = 1 }
 
 [tasks."test:coverage:node"]
 description = "Node.js 向けテストのカバレッジを取得します。"
 run = "pnpm exec vp test run --coverage --config ./.config/vite.node.config.ts"
+
+[tasks."test:coverage:bun"]
+description = "Bun 向けテストのカバレッジを取得します。"
+run = "bun run --bun vp test run --coverage --config ./.config/vite.bun.config.ts"
 
 [tasks."test:coverage:browser"]
 description = "ブラウザー向けテストのカバレッジを取得します。"
@@ -36,13 +53,33 @@ run = "pnpm exec vp check --fix"
 description = "個別の更新はありません。依存関係はルートで更新します。"
 run = []
 
+[tasks."bench:setup"]
+description = "ベンチマークで使う Node.js 22/24/26 と Bun 1.4.5 をインストールします。"
+run = "mise install node@22.24.0 node@24.24.0 node@26.15.0 bun@1.4.5"
+
 [tasks.bench]
-description = "Node.js と各ブラウザーでベンチマークを計測し ./.tmp/benchmarks/<日時>/ に JSON で保存します。"
+description = "Node.js 22/24/26・Bun・各ブラウザーでベンチマークを計測し ./.tmp/benchmarks/<日時>/ に JSON で保存します。"
 run = "node ./.config/bench.ts"
 
+[tasks."bench:node22"]
+description = "Node.js 22.24.0 でベンチマークを計測します。"
+run = "node ./.config/bench.ts node22"
+
+[tasks."bench:node24"]
+description = "Node.js 24.24.0 でベンチマークを計測します。"
+run = "node ./.config/bench.ts node24"
+
+[tasks."bench:node26"]
+description = "Node.js 26.15.0 でベンチマークを計測します。"
+run = "node ./.config/bench.ts node26"
+
 [tasks."bench:node"]
-description = "Node.js でベンチマークを計測します。"
-run = "node ./.config/bench.ts node"
+description = "Node.js 24.24.0 でベンチマークを計測します（bench:node24 の別名）。"
+run = "node ./.config/bench.ts node24"
+
+[tasks."bench:bun"]
+description = "Bun 1.4.5 でベンチマークを計測します。"
+run = "node ./.config/bench.ts bun"
 
 [tasks."bench:chromium"]
 description = "Chromium でベンチマークを計測します。"

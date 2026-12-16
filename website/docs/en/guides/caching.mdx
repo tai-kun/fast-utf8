@@ -19,7 +19,7 @@ first[0] = 0x42; // Mutating the return value does not corrupt the stored data
 console.log(utf8.encode("hello")[0]); // Still 0x68
 ```
 
-`countBytes` also returns the stored length directly.
+`countBytes` also returns the stored length directly. For a string that is not cached, it calculates and returns the length without storing the result. Only `encode` and a fully written `encodeInto` store results in the cache.
 
 ## Disabling the cache [#disable]
 

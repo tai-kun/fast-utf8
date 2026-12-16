@@ -181,14 +181,17 @@ export function nodeTestConfig(configDir: string): UserConfig {
   };
 }
 
-export function packConfig(configDir: string): UserConfig {
+export function packConfig(
+  configDir: string,
+  entries: readonly string[] = ["../src/index.ts"],
+): UserConfig {
   const target = resolveTsconfigTarget(configDir);
   const pack: PackConfig = {
     dts: {
       generator: "oxc",
       sourcemap: true,
     },
-    entry: ["../src/index.ts"],
+    entry: [...entries],
     format: ["esm"],
     outDir: "../dist",
     target,
