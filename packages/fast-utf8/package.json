@@ -20,12 +20,12 @@
   "exports": {
     ".": {
       "bun": {
-        "types": "./dist/bun.server.d.ts",
-        "default": "./dist/bun.server.js"
+        "types": "./dist/fast-utf8.bun.d.ts",
+        "default": "./dist/fast-utf8.bun.js"
       },
       "node": {
-        "types": "./dist/node.server.d.ts",
-        "default": "./dist/node.server.js"
+        "types": "./dist/fast-utf8.node.d.ts",
+        "default": "./dist/fast-utf8.node.js"
       },
       "default": {
         "types": "./dist/index.d.ts",

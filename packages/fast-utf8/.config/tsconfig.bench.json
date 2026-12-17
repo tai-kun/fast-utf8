@@ -1,5 +1,5 @@
 {
-  "extends": ["../../../.config/tsconfig.package-node-base.json"],
+  "extends": ["../../../.config/tsconfig.pkg.node.json"],
   "include": ["../../../.config/global.d.ts", "../benchmarks/**/*", "../src/**/*"],
   "compilerOptions": {
     "types": ["node", "vite-plus/client"],

@@ -1,6 +1,6 @@
 import { mergeConfig, defineConfig } from "vite-plus";
 
-import { nodeTestConfig } from "../../../.config/package-vite-configs.ts";
+import { nodeTestConfig } from "../../../.config/vite.pkg.configs.ts";
 
 export default defineConfig(
   mergeConfig(nodeTestConfig(import.meta.dirname), {
@@ -10,6 +10,7 @@ export default defineConfig(
       coverage: {
         exclude: ["src/index.ts"],
         include: ["src/**/*.ts"],
+        provider: "istanbul",
         reportsDirectory: "./coverage/bun",
       },
       benchmark: { include: ["benchmarks/fast-utf8.bun.bench.ts"] },
