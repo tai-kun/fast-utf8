@@ -2,14 +2,25 @@ import { Buffer } from "node:buffer";
 
 import { test, describe } from "vite-plus/test";
 
-import { FastUtf8 as BunFastUtf8, LatestOneCacheMap as BunCacheMap } from "../src/bun.js";
+import { FastUtf8 as BunFastUtf8, LatestOneCacheMap as BunCacheMap } from "../src/fast-utf8.bun.js";
 import type {
   ICacheMap as BunCacheMapContract,
   DecodeInput as BunDecodeInput,
   FastUtf8Options as BunOptions,
   EncodeIntoResult as BunEncodeIntoResult,
   FastUtf8CloneOptions as BunCloneOptions,
-} from "../src/bun.js";
+} from "../src/fast-utf8.bun.js";
+import {
+  FastUtf8 as NodeRootFastUtf8,
+  LatestOneCacheMap as NodeRootCacheMap,
+} from "../src/fast-utf8.node.js";
+import type {
+  ICacheMap as NodeRootCacheMapContract,
+  DecodeInput as NodeRootDecodeInput,
+  FastUtf8Options as NodeRootOptions,
+  EncodeIntoResult as NodeRootEncodeIntoResult,
+  FastUtf8CloneOptions as NodeRootCloneOptions,
+} from "../src/fast-utf8.node.js";
 import { FastUtf8 as BrowserFastUtf8, LatestOneCacheMap as BrowserCacheMap } from "../src/index.js";
 import type {
   ICacheMap as BrowserCacheMapContract,
@@ -18,17 +29,6 @@ import type {
   EncodeIntoResult as BrowserEncodeIntoResult,
   FastUtf8CloneOptions as BrowserCloneOptions,
 } from "../src/index.js";
-import {
-  FastUtf8 as NodeRootFastUtf8,
-  LatestOneCacheMap as NodeRootCacheMap,
-} from "../src/node.js";
-import type {
-  ICacheMap as NodeRootCacheMapContract,
-  DecodeInput as NodeRootDecodeInput,
-  FastUtf8Options as NodeRootOptions,
-  EncodeIntoResult as NodeRootEncodeIntoResult,
-  FastUtf8CloneOptions as NodeRootCloneOptions,
-} from "../src/node.js";
 
 interface AllEntryTypes {
   readonly decode: [BrowserDecodeInput, NodeRootDecodeInput, BunDecodeInput];

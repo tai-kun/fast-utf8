@@ -1,4 +1,4 @@
-import type { DecodeInput } from "./types.js";
+import type { DecodeInput } from "./_types.js";
 
 export function toUint8Array(input: DecodeInput): Uint8Array<ArrayBufferLike> {
   if (!ArrayBuffer.isView(input)) {

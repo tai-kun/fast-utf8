@@ -28,7 +28,7 @@ mise build            # 全パッケージのビルド
 mise web              # ドキュメントの開発サーバーを起動
 ```
 
-- カバレッジを取得する場合は、対象パッケージで `mise run test:coverage` を実行します。
+- カバレッジを取得する場合は、対象パッケージで `mise run test:coverage` を実行します。`packages/fast-utf8` では Node.js は `./coverage/node`、Bun は `./coverage/bun`、ブラウザーは `./coverage/browser` に出力されます。
 - ルートに `skills/<スキル名>/SKILL.md` を配置した場合、`mise run test:check` が `skills` パッケージの CLI でインストールできるかを検証します。対象のスキルがなければ成功します。
 
 ## ベンチマーク
@@ -59,7 +59,7 @@ GitHub Actions の「リリース」ワークフローを手動で実行しま�
 
 ## Bun ランタイムでのテスト
 
-基本ランタイムは Node.js ですが、パッケージに `.config/vite.bun.config.ts` を配置すると CI（`scripts/ci/run-package-tests.mjs`）が自動的に検出し、`bun run --bun vp test run` で Bun ランタイム上のテストを実行します。
+基本ランタイムは Node.js ですが、パッケージに `.config/vite.bun.config.ts` を配置すると CI（`scripts/ci/run-package-tests.mjs`）が自動的に検出し、`bun run --bun vp test run --config ./.config/vite.bun.config.ts` で Bun ランタイム上のテストを実行します。
 
 Bun でのテストを有効にする手順は次のとおりです。
 
@@ -75,23 +75,45 @@ Bun でのテストを有効にする手順は次のとおりです。
    pnpm = "12"
    ```
 
-   `vite.bun.config.ts` が存在するのに `bun` コマンドが見つからない場合、`scripts/ci/run-package-tests.mjs` はエラーで終了します。
+   `.config/vite.bun.config.ts` が存在するのに `bun` コマンドが見つからない場合、`scripts/ci/run-package-tests.mjs` はエラーで終了します。
 
 2. パッケージに `.config/vite.bun.config.ts` を作成する
 
-   対象パッケージの `.config/vite.node.config.ts` を参考に `.config/vite.bun.config.ts` を作成します。複数ランタイムでカバレッジを出力する場合は、`coverage.reportsDirectory` を `./coverage/bun` のように分けてください（既存は `./coverage/node` や `./coverage/browser` です）。`Bun.*` など Bun 固有の API を利用する場合は、`@types/bun` の追加および `tsconfig` の `types` 設定もあわせて行います。
+   共通設定の `.config/vite.pkg.configs.ts` が公開する `nodeTestConfig()` を `mergeConfig` で拡張し、パッケージ固有の `test` 設定を追加します。Bun は V8 カバレッジに対応しないため、`test.coverage.provider` には `"istanbul"` を指定し、パッケージの `devDependencies` に `@vitest/coverage-istanbul`（`catalog:`）を追加します。
+
+   ```ts
+   import { mergeConfig, defineConfig } from "vite-plus";
+
+   import { nodeTestConfig } from "../../../.config/vite.pkg.configs.ts";
+
+   export default defineConfig(
+     mergeConfig(nodeTestConfig(import.meta.dirname), {
+       test: {
+         include: ["tests/**/*.test.ts"],
+         coverage: {
+           exclude: ["src/index.ts"],
+           include: ["src/**/*.ts"],
+           provider: "istanbul",
+           reportsDirectory: "./coverage/bun",
+         },
+       },
+     }),
+   );
+   ```
+
+   `include` と `coverage.exclude` は対象パッケージに合わせて調整してください。複数ランタイムでカバレッジを出力する場合は、`coverage.reportsDirectory` を `./coverage/bun` のように分けてください（既存は `./coverage/node` や `./coverage/browser` です）。`Bun.*` など Bun 固有の API を利用する場合は、`@types/bun` の追加および `tsconfig` の `types` 設定もあわせて行います。
 
 3. ランタイム固有テストを追加する場合の除外設定（任意）
 
-   `*.server.test.ts(x)` は Node.js および Bun 共通のサーバーテストとしてそのまま共有できます。特定のランタイムだけで実行するテスト（例: `*.bun.test.ts` や `*.node.test.ts`）を追加する場合は、他ランタイムの設定ファイルの `test.exclude` に除外パターンを追加してください。
+   `*.server.test.ts(x)` は Node.js および Bun 共通のサーバーテストとしてそのまま共有できます。特定のランタイムだけで実行するテスト（例: `*.bun.test.ts(x)` や `*.node.test.ts(x)`）を追加する場合は、他ランタイムの設定ファイルの `test.exclude` に除外パターンを追加してください。
 
    - `.config/vite.node.config.ts`: `tests/**/*.bun.test.ts`（React / SolidJS 利用時は `.tsx` も）を `exclude` に追加します。
-   - `.config/vite.bun.config.ts`: `tests/**/*.client.test.ts` や `tests/**/*.node.test.ts` を `exclude` に追加します。
-   - `.config/vite.browser.config.ts`: `tests/**/*.bun.test.ts` や `tests/**/*.node.test.ts` を `exclude` に追加します。
+   - `.config/vite.bun.config.ts`: `tests/**/*.client.test.ts` や `tests/**/*.node.test.ts`（React / SolidJS 利用時は `.tsx` も）を `exclude` に追加します。
+   - `.config/vite.browser.config.ts`: `tests/**/*.bun.test.ts` や `tests/**/*.node.test.ts`（React / SolidJS 利用時は `.tsx` も）を `exclude` に追加します。
 
 4. ローカル実行およびリリース時のテスト用にパッケージの `.config/mise.toml` を更新する（任意）
 
-   `ci.yml` は `.config/vite.bun.config.ts` を自動検出するため変更不要ですが、ローカルの `mise test` や `release.yml` でも Bun テストを実行する場合は、対象パッケージの `.config/mise.toml` にタスクを追加します。
+   `ci.yml` は `.config/vite.bun.config.ts` を自動検出するため変更不要ですが、ローカルの `mise test` や `release.yml` でも Bun テストを実行する場合は、対象パッケージの `.config/mise.toml` にタスクを追加します。既存のテストタスクに `test:bun` を追加し、カバレッジを集約する `test:coverage` がある場合は `test:coverage:bun` も追加してください。
 
    ```toml
    [tasks.test]
@@ -108,4 +130,4 @@ Bun でのテストを有効にする手順は次のとおりです。
    run = "bun run --bun vp test run --coverage --config ./.config/vite.bun.config.ts"
    ```
 
-- ルートの `.config/vite.config.ts` の `TEST_CONFIG_FILES` は Node.js 上の `vp test` 用であるため、`vite.bun.config.ts` は追加しないでください。
+- ルートの `.config/vite.config.ts` の `TEST_CONFIG_FILES` は Node.js 上の `vp test` 用であるため、`.config/vite.bun.config.ts` は追加しないでください。

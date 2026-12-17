@@ -1,12 +1,12 @@
-import { LatestOneCacheMap } from "./latest-one-cache-map.js";
 import type {
   ICacheMap,
   DecodeInput,
   FastUtf8Options,
   EncodeIntoResult,
   FastUtf8CloneOptions,
-} from "./types.js";
-import { toUint8Array } from "./utf8-codec.js";
+} from "./_types.js";
+import { toUint8Array } from "./_utf8-codec.js";
+import { LatestOneCacheMap } from "./latest-one-cache-map.js";
 
 const DEFAULT_ALLOCATE_SIZE = 1024;
 const MAX_RETAINED_SCRATCH_BYTES = 64 * 1024;

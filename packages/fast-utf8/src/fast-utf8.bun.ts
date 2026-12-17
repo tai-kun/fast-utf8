@@ -1,5 +1,5 @@
-import { BufferFastUtf8Base } from "./buffer-fast-utf8-base.js";
-import type { FastUtf8Options, FastUtf8CloneOptions } from "./types.js";
+import { BufferFastUtf8Base } from "./_buffer-fast-utf8-base.server.js";
+import type { FastUtf8Options, FastUtf8CloneOptions } from "./_types.js";
 
 export { LatestOneCacheMap } from "./latest-one-cache-map.js";
 export type {
@@ -8,7 +8,7 @@ export type {
   FastUtf8Options,
   EncodeIntoResult,
   FastUtf8CloneOptions,
-} from "./types.js";
+} from "./_types.js";
 
 /**
  * 内部バッファーの再利用とキャッシュを備えた UTF-8 エンコーダー / デコーダーです。

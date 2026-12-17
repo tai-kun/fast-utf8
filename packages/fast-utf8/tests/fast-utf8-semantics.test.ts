@@ -1,6 +1,6 @@
 import { test, describe } from "vite-plus/test";
 
-import { FastUtf8 } from "../src/fast-utf8.js";
+import { FastUtf8 } from "../src/fast-utf8.client.js";
 
 function encodeReference(input: string): Uint8Array {
   return new TextEncoder().encode(input);

@@ -1,6 +1,6 @@
 import { test } from "vite-plus/test";
 
-import type { DecodeInput, FastUtf8Options, EncodeIntoResult } from "../src/types.js";
+import type { DecodeInput, FastUtf8Options, EncodeIntoResult } from "../src/_types.js";
 
 interface FastUtf8BenchmarkTarget {
   decode(input: DecodeInput): string;

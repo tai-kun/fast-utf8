@@ -1,7 +1,7 @@
 import { Buffer, isUtf8 } from "node:buffer";
 
-import { FastUtf8Base } from "./fast-utf8-base.js";
-import { countBytesJS, isValidUtf8JS } from "./utf8-codec.js";
+import { FastUtf8Base } from "./_fast-utf8-base.js";
+import { countBytesJS, isValidUtf8JS } from "./_utf8-codec.js";
 
 const COUNT_BYTES_JS_MAX_LENGTH = 16;
 const VALIDATOR_JS_MAX_LENGTH = 32;
