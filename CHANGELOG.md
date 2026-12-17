@@ -1,5 +1,25 @@
 # Changelog
 
+## fast-utf8@0.1.0
+
+### バグ修正
+
+- **ci:** ランタイム別カバレッジ対象を整理 ([9323374](https://github.com/tai-kun/fast-utf8/commit/9323374f6bafbce49e734931d5af05a65cfa0ea1))
+- **ci:** ブラウザーカバレッジから Node/Bun 専用モジュールを除外 ([4468b81](https://github.com/tai-kun/fast-utf8/commit/4468b81825b663b246081ebfe523737b04a790d1))
+
+### パフォーマンス改善
+
+- ブラウザー別最適化とベンチマークSVGチャートを追加 ([6ab8d90](https://github.com/tai-kun/fast-utf8/commit/6ab8d90b3ce18c0842187e3342df84e34d87d327))
+- ランタイム別最適化と 7 ランタイムベンチマーク基盤を追加 ([47563d2](https://github.com/tai-kun/fast-utf8/commit/47563d2333ecade12d03089551844db45e239210))
+
+### その他
+
+- 開発環境を ts-template 最新構成に合わせて刷新 (#4) ([f2766d3](https://github.com/tai-kun/fast-utf8/commit/f2766d33810e886cf3d9c90b336dee7eed239ef4))
+- 開発基盤を刷新し fast-utf8 を再実装 ([873840f](https://github.com/tai-kun/fast-utf8/commit/873840f77619f39e23c38c9c8cddb9ce18dbedb1))
+- 開発基盤を刷新し fast-utf8 を再実装 (#2) ([1b4a147](https://github.com/tai-kun/fast-utf8/commit/1b4a1473c14828e059207f3474a880f5e6286f58))
+
+**Full Changelog**: https://github.com/tai-kun/fast-utf8/compare/fast-utf8@0.0.9...fast-utf8@0.1.0
+
 ## fast-utf8@0.0.9
 
 ### ドキュメント
