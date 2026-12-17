@@ -214,6 +214,16 @@ export abstract class FastUtf8Base {
     return buffer.slice(0, result.written);
   }
 
+  protected countBytesEncodeInto(input: string): number | undefined {
+    const needed = input.length * 3;
+    if (needed > MAX_RETAINED_SCRATCH_BYTES) {
+      return undefined;
+    }
+
+    const scratch = this.getScratchBuffer(needed);
+    return this.getEncoder().encodeInto(input, scratch).written;
+  }
+
   private getDecoder(): TextDecoder {
     this.decoder ??= new TextDecoder("utf-8", {
       fatal: this.strict,

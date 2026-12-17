@@ -5,11 +5,13 @@ description: The latest measurements for each runtime.
 
 {/* This file is auto-generated. Run scripts/update-benchmark.ts instead of editing it directly. */}
 
-Results for `benchmarks/fast-utf8.*.bench.ts` at fast-utf8 v0.0.9 (measured: 2026-12-16 21:00:08).
+Results for `benchmarks/fast-utf8.*.bench.ts` at fast-utf8 v0.0.9 (measured: 2026-12-17 17:16:25).
 
 :::note
 Results depend on the machine and browser versions. Use them as a rough guide for comparisons under the same conditions.
 :::
+
+![Horizontal bar chart of benchmark results across all runtimes](/benchmark.svg)
 
 ## Node.js 22 [#nodejs-22]
 
@@ -17,78 +19,57 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 14,092,810 ops/sec | 0.00007495 ms | 3.15x faster |
-| Native         | 4,468,893 ops/sec  | 0.0003617 ms  | —            |
+| **FastUtf8**       | 13,585,232 ops/sec | 0.00007682 ms | 2.94x faster |
+| Native         | 4,617,602 ops/sec  | 0.0003474 ms  | —            |
 
 ### 2. encode: Cache Hit [#nodejs-22-2-encode-cache-hit]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 34,461,969 ops/sec | 0.00003274 ms | 7.26x faster |
-| Native         | 4,747,796 ops/sec  | 0.0003539 ms  | —            |
+| **FastUtf8**       | 34,424,227 ops/sec | 0.00003222 ms | 7.58x faster |
+| Native         | 4,539,545 ops/sec  | 0.0003360 ms  | —            |
 
 ### 3. encode: No Buffer [#nodejs-22-3-encode-no-buffer]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 400,801 ops/sec | 0.002610 ms | 1.55x faster |
-| Native         | 258,333 ops/sec | 0.004017 ms | —            |
+| **FastUtf8**       | 405,907 ops/sec | 0.002572 ms | 1.53x faster |
+| Native         | 265,963 ops/sec | 0.003884 ms | —            |
 
 ### 4. decode [#nodejs-22-4-decode]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| Native         | 7,310,514 ops/sec | 0.0001382 ms | 1.02x faster |
-| FastUtf8       | 7,181,327 ops/sec | 0.0001413 ms | —            |
+| FastUtf8       | 7,269,372 ops/sec | 0.0001389 ms | —            |
+| **Native**         | 7,389,363 ops/sec | 0.0001368 ms | 1.02x faster |
 
-### 5. isValidUtf8 [#nodejs-22-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 45,645,257 ops/sec | 0.00002203 ms | 3.54x faster |
-| Bytes          | 12,910,177 ops/sec | 0.00007983 ms | —            |
-
-### 6. countBytes: Short [#nodejs-22-6-countbytes-short]
+### 5. countBytes: Short [#nodejs-22-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 21,462,050 ops/sec | 0.00004760 ms | 4.59x faster |
-| Native         | 4,673,672 ops/sec  | 0.0003538 ms  | —            |
+| **FastUtf8**       | 22,724,531 ops/sec | 0.00004523 ms | 4.89x faster |
+| Native         | 4,651,584 ops/sec  | 0.0003514 ms  | —            |
 
-### 7. countBytes: Long [#nodejs-22-7-countbytes-long]
+### 6. countBytes: Long [#nodejs-22-6-countbytes-long]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 494,461 ops/sec | 0.002030 ms | 1.86x faster |
-| Native         | 266,047 ops/sec | 0.003891 ms | —            |
+| **FastUtf8**       | 558,430 ops/sec | 0.001811 ms | 2.12x faster |
+| Native         | 263,277 ops/sec | 0.003922 ms | —            |
 
-### 8. encodeInto [#nodejs-22-8-encodeinto]
+### 7. encodeInto [#nodejs-22-7-encodeinto]
 
 | Implementation | Throughput         | Mean          | Comparison |
 | -------------- | ------------------ | ------------- | ---------- |
-| FastUtf8       | 22,131,139 ops/sec | 0.00004644 ms | Tie        |
-| Native         | 22,067,901 ops/sec | 0.00004687 ms | Tie        |
+| FastUtf8       | 21,705,986 ops/sec | 0.00004736 ms | Tie        |
+| Native         | 21,787,970 ops/sec | 0.00004760 ms | Tie        |
 
-### 9. decode: Long [#nodejs-22-9-decode-long]
+### 8. decode: Long [#nodejs-22-8-decode-long]
 
 | Implementation | Throughput     | Mean       | Comparison |
 | -------------- | -------------- | ---------- | ---------- |
-| FastUtf8       | 74,233 ops/sec | 0.01359 ms | Tie        |
-| Native         | 74,160 ops/sec | 0.01361 ms | Tie        |
-
-### 10. isValidUtf8: Valid bytes [#nodejs-22-10-isvalidutf8-valid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 13,119,961 ops/sec | 0.00007803 ms | 1.83x faster |
-| Native         | 7,162,246 ops/sec  | 0.0001410 ms  | —            |
-
-### 11. isValidUtf8: Invalid bytes [#nodejs-22-11-isvalidutf8-invalid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 15,243,901 ops/sec | 0.00006672 ms | 51.33x faster |
-| Native         | 296,974 ops/sec    | 0.003380 ms   | —             |
+| FastUtf8       | 72,257 ops/sec | 0.01395 ms | Tie        |
+| Native         | 71,992 ops/sec | 0.01398 ms | Tie        |
 
 ## Node.js 24 [#nodejs-24]
 
@@ -96,78 +77,57 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 12,818,812 ops/sec | 0.00008002 ms | 3.15x faster |
-| Native         | 4,066,419 ops/sec  | 0.0003793 ms  | —            |
+| **FastUtf8**       | 12,773,512 ops/sec | 0.00008010 ms | 3.19x faster |
+| Native         | 4,002,448 ops/sec  | 0.0003856 ms  | —            |
 
 ### 2. encode: Cache Hit [#nodejs-24-2-encode-cache-hit]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 37,326,114 ops/sec | 0.00002916 ms | 9.37x faster |
-| Native         | 3,984,929 ops/sec  | 0.0003911 ms  | —            |
+| **FastUtf8**       | 36,338,067 ops/sec | 0.00003051 ms | 9.04x faster |
+| Native         | 4,018,947 ops/sec  | 0.0003784 ms  | —            |
 
 ### 3. encode: No Buffer [#nodejs-24-3-encode-no-buffer]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 269,789 ops/sec | 0.003893 ms | 1.32x faster |
-| Native         | 205,162 ops/sec | 0.005075 ms | —            |
+| **FastUtf8**       | 261,932 ops/sec | 0.004012 ms | 1.29x faster |
+| Native         | 203,590 ops/sec | 0.005135 ms | —            |
 
 ### 4. decode [#nodejs-24-4-decode]
 
-| Implementation | Throughput        | Mean         | Comparison |
-| -------------- | ----------------- | ------------ | ---------- |
-| FastUtf8       | 6,074,321 ops/sec | 0.0001662 ms | Tie        |
-| Native         | 6,057,404 ops/sec | 0.0001672 ms | Tie        |
+| Implementation | Throughput        | Mean         | Comparison   |
+| -------------- | ----------------- | ------------ | ------------ |
+| FastUtf8       | 6,120,043 ops/sec | 0.0001652 ms | —            |
+| **Native**         | 6,163,903 ops/sec | 0.0001634 ms | 1.01x faster |
 
-### 5. isValidUtf8 [#nodejs-24-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 54,355,794 ops/sec | 0.00001852 ms | 4.11x faster |
-| Bytes          | 13,226,790 ops/sec | 0.00007740 ms | —            |
-
-### 6. countBytes: Short [#nodejs-24-6-countbytes-short]
+### 5. countBytes: Short [#nodejs-24-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 22,646,989 ops/sec | 0.00004496 ms | 5.71x faster |
-| Native         | 3,966,773 ops/sec  | 0.0003964 ms  | —            |
+| **FastUtf8**       | 23,961,946 ops/sec | 0.00004268 ms | 6.31x faster |
+| Native         | 3,794,688 ops/sec  | 0.0004273 ms  | —            |
 
-### 7. countBytes: Long [#nodejs-24-7-countbytes-long]
+### 6. countBytes: Long [#nodejs-24-6-countbytes-long]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 614,845 ops/sec | 0.001636 ms | 2.94x faster |
-| Native         | 209,027 ops/sec | 0.004972 ms | —            |
+| **FastUtf8**       | 580,624 ops/sec | 0.001729 ms | 2.78x faster |
+| Native         | 208,712 ops/sec | 0.004965 ms | —            |
 
-### 8. encodeInto [#nodejs-24-8-encodeinto]
-
-| Implementation | Throughput         | Mean          | Comparison |
-| -------------- | ------------------ | ------------- | ---------- |
-| Native         | 20,712,894 ops/sec | 0.00004961 ms | Tie        |
-| FastUtf8       | 20,696,871 ops/sec | 0.00004969 ms | Tie        |
-
-### 9. decode: Long [#nodejs-24-9-decode-long]
-
-| Implementation | Throughput      | Mean        | Comparison |
-| -------------- | --------------- | ----------- | ---------- |
-| FastUtf8       | 529,384 ops/sec | 0.001913 ms | Tie        |
-| Native         | 531,290 ops/sec | 0.001916 ms | Tie        |
-
-### 10. isValidUtf8: Valid bytes [#nodejs-24-10-isvalidutf8-valid-bytes]
+### 7. encodeInto [#nodejs-24-7-encodeinto]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 13,223,880 ops/sec | 0.00007636 ms | 2.35x faster |
-| Native         | 5,625,012 ops/sec  | 0.0001790 ms  | —            |
+| **FastUtf8**       | 19,877,089 ops/sec | 0.00005152 ms | 1.02x faster |
+| Native         | 19,572,256 ops/sec | 0.00005251 ms | —            |
 
-### 11. isValidUtf8: Invalid bytes [#nodejs-24-11-isvalidutf8-invalid-bytes]
+### 8. decode: Long [#nodejs-24-8-decode-long]
 
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 15,364,763 ops/sec | 0.00006627 ms | 27.64x faster |
-| Native         | 555,918 ops/sec    | 0.001804 ms   | —             |
+| Implementation | Throughput      | Mean        | Comparison |
+| -------------- | --------------- | ----------- | ---------- |
+| FastUtf8       | 524,185 ops/sec | 0.001938 ms | Tie        |
+| Native         | 523,686 ops/sec | 0.001937 ms | Tie        |
 
 ## Node.js 26 [#nodejs-26]
 
@@ -175,78 +135,57 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 12,207,451 ops/sec | 0.00008380 ms | 1.01x faster |
-| Native         | 12,124,953 ops/sec | 0.00008409 ms | —            |
+| FastUtf8       | 11,725,367 ops/sec | 0.00008695 ms | —            |
+| **Native**         | 12,030,846 ops/sec | 0.00008540 ms | 1.03x faster |
 
 ### 2. encode: Cache Hit [#nodejs-26-2-encode-cache-hit]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 37,270,088 ops/sec | 0.00002851 ms | 3.01x faster |
-| Native         | 12,370,879 ops/sec | 0.00008266 ms | —            |
+| **FastUtf8**       | 36,503,467 ops/sec | 0.00002925 ms | 3.05x faster |
+| Native         | 11,962,856 ops/sec | 0.00008517 ms | —            |
 
 ### 3. encode: No Buffer [#nodejs-26-3-encode-no-buffer]
 
 | Implementation | Throughput        | Mean        | Comparison   |
 | -------------- | ----------------- | ----------- | ------------ |
-| FastUtf8       | 1,006,329 ops/sec | 0.001181 ms | —            |
-| Native         | 1,019,140 ops/sec | 0.001184 ms | 1.01x faster |
+| FastUtf8       | 970,024 ops/sec   | 0.001264 ms | —            |
+| **Native**         | 1,007,150 ops/sec | 0.001188 ms | 1.04x faster |
 
 ### 4. decode [#nodejs-26-4-decode]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 6,192,199 ops/sec | 0.0001624 ms | 1.01x faster |
-| Native         | 6,138,460 ops/sec | 0.0001644 ms | —            |
+| FastUtf8       | 6,145,739 ops/sec | 0.0001633 ms | —            |
+| **Native**         | 6,202,712 ops/sec | 0.0001623 ms | 1.01x faster |
 
-### 5. isValidUtf8 [#nodejs-26-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 51,738,599 ops/sec | 0.00001940 ms | 3.56x faster |
-| Bytes          | 14,515,714 ops/sec | 0.00006947 ms | —            |
-
-### 6. countBytes: Short [#nodejs-26-6-countbytes-short]
+### 5. countBytes: Short [#nodejs-26-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 25,359,940 ops/sec | 0.00003974 ms | 2.04x faster |
-| Native         | 12,435,029 ops/sec | 0.00008188 ms | —            |
+| **FastUtf8**       | 26,088,610 ops/sec | 0.00003857 ms | 2.16x faster |
+| Native         | 12,062,692 ops/sec | 0.00008511 ms | —            |
 
-### 7. countBytes: Long [#nodejs-26-7-countbytes-long]
+### 6. countBytes: Long [#nodejs-26-6-countbytes-long]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 4,165,176 ops/sec | 0.0002421 ms | 4.07x faster |
-| Native         | 1,023,640 ops/sec | 0.001157 ms  | —            |
+| **FastUtf8**       | 4,303,797 ops/sec | 0.0002336 ms | 4.32x faster |
+| Native         | 995,156 ops/sec   | 0.001193 ms  | —            |
 
-### 8. encodeInto [#nodejs-26-8-encodeinto]
+### 7. encodeInto [#nodejs-26-7-encodeinto]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| Native         | 18,082,861 ops/sec | 0.00005581 ms | 1.01x faster |
-| FastUtf8       | 17,973,926 ops/sec | 0.00005619 ms | —            |
+| FastUtf8       | 17,924,553 ops/sec | 0.00005616 ms | —            |
+| **Native**         | 18,051,305 ops/sec | 0.00005579 ms | 1.01x faster |
 
-### 9. decode: Long [#nodejs-26-9-decode-long]
+### 8. decode: Long [#nodejs-26-8-decode-long]
 
 | Implementation | Throughput      | Mean        | Comparison |
 | -------------- | --------------- | ----------- | ---------- |
-| Native         | 517,519 ops/sec | 0.001965 ms | Tie        |
-| FastUtf8       | 515,380 ops/sec | 0.001980 ms | Tie        |
-
-### 10. isValidUtf8: Valid bytes [#nodejs-26-10-isvalidutf8-valid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 14,398,001 ops/sec | 0.00006997 ms | 2.49x faster |
-| Native         | 5,784,474 ops/sec  | 0.0001742 ms  | —            |
-
-### 11. isValidUtf8: Invalid bytes [#nodejs-26-11-isvalidutf8-invalid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 17,258,657 ops/sec | 0.00005830 ms | 32.51x faster |
-| Native         | 530,838 ops/sec    | 0.001898 ms   | —             |
+| FastUtf8       | 510,563 ops/sec | 0.001987 ms | Tie        |
+| Native         | 508,413 ops/sec | 0.002002 ms | Tie        |
 
 ## Bun [#bun]
 
@@ -254,78 +193,57 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 17,516,131 ops/sec | 0.00006296 ms | —            |
-| Native         | 17,778,507 ops/sec | 0.00006703 ms | 1.01x faster |
+| FastUtf8       | 16,892,716 ops/sec | 0.00006868 ms | —            |
+| **Native**         | 17,157,364 ops/sec | 0.00007532 ms | 1.02x faster |
 
 ### 2. encode: Cache Hit [#bun-2-encode-cache-hit]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 26,741,128 ops/sec | 0.00003879 ms | 1.56x faster |
-| Native         | 17,177,400 ops/sec | 0.00005965 ms | —            |
+| **FastUtf8**       | 26,574,386 ops/sec | 0.00003925 ms | 1.55x faster |
+| Native         | 17,091,036 ops/sec | 0.00006027 ms | —            |
 
 ### 3. encode: No Buffer [#bun-3-encode-no-buffer]
 
 | Implementation | Throughput        | Mean         | Comparison |
 | -------------- | ----------------- | ------------ | ---------- |
-| FastUtf8       | 1,539,135 ops/sec | 0.0007699 ms | Tie        |
-| Native         | 1,536,841 ops/sec | 0.0007882 ms | Tie        |
+| FastUtf8       | 1,507,610 ops/sec | 0.0007937 ms | Tie        |
+| Native         | 1,500,187 ops/sec | 0.0008092 ms | Tie        |
 
 ### 4. decode [#bun-4-decode]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| Native         | 12,308,599 ops/sec | 0.00009625 ms | 1.01x faster |
-| FastUtf8       | 12,138,143 ops/sec | 0.00009810 ms | —            |
+| FastUtf8       | 11,968,892 ops/sec | 0.00009324 ms | —            |
+| **Native**         | 12,046,387 ops/sec | 0.00009245 ms | 1.01x faster |
 
-### 5. isValidUtf8 [#bun-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 44,319,526 ops/sec | 0.00002299 ms | 2.64x faster |
-| Bytes          | 16,817,777 ops/sec | 0.00006025 ms | —            |
-
-### 6. countBytes: Short [#bun-6-countbytes-short]
+### 5. countBytes: Short [#bun-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 26,242,013 ops/sec | 0.00003867 ms | 1.49x faster |
-| Native         | 17,600,427 ops/sec | 0.00005843 ms | —            |
+| **FastUtf8**       | 23,171,448 ops/sec | 0.00004365 ms | 1.35x faster |
+| Native         | 17,188,110 ops/sec | 0.00006653 ms | —            |
 
-### 7. countBytes: Long [#bun-7-countbytes-long]
+### 6. countBytes: Long [#bun-6-countbytes-long]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 4,782,646 ops/sec | 0.0002114 ms | 3.21x faster |
-| Native         | 1,490,724 ops/sec | 0.0008962 ms | —            |
+| **FastUtf8**       | 4,969,658 ops/sec | 0.0002029 ms | 3.34x faster |
+| Native         | 1,487,705 ops/sec | 0.0008989 ms | —            |
 
-### 8. encodeInto [#bun-8-encodeinto]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| Native         | 21,329,724 ops/sec | 0.00004811 ms | 1.05x faster |
-| FastUtf8       | 20,263,752 ops/sec | 0.00005057 ms | —            |
-
-### 9. decode: Long [#bun-9-decode-long]
-
-| Implementation | Throughput      | Mean        | Comparison   |
-| -------------- | --------------- | ----------- | ------------ |
-| Native         | 588,816 ops/sec | 0.001843 ms | 1.01x faster |
-| FastUtf8       | 581,117 ops/sec | 0.001860 ms | —            |
-
-### 10. isValidUtf8: Valid bytes [#bun-10-isvalidutf8-valid-bytes]
+### 7. encodeInto [#bun-7-encodeinto]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 16,952,077 ops/sec | 0.00005981 ms | 1.36x faster |
-| Native         | 12,496,152 ops/sec | 0.00008884 ms | —            |
+| FastUtf8       | 20,025,343 ops/sec | 0.00005108 ms | —            |
+| **Native**         | 20,801,648 ops/sec | 0.00004918 ms | 1.04x faster |
 
-### 11. isValidUtf8: Invalid bytes [#bun-11-isvalidutf8-invalid-bytes]
+### 8. decode: Long [#bun-8-decode-long]
 
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 23,415,100 ops/sec | 0.00004307 ms | 14.08x faster |
-| Native         | 1,662,503 ops/sec  | 0.0006921 ms  | —             |
+| Implementation | Throughput      | Mean        | Comparison |
+| -------------- | --------------- | ----------- | ---------- |
+| FastUtf8       | 576,662 ops/sec | 0.001900 ms | Tie        |
+| Native         | 578,546 ops/sec | 0.001881 ms | Tie        |
 
 ## Chromium [#chromium]
 
@@ -333,78 +251,57 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 5,494,230 ops/sec | 0.0001817 ms | 3.54x faster |
-| Native         | 1,550,745 ops/sec | 0.0006416 ms | —            |
+| **FastUtf8**       | 5,435,887 ops/sec | 0.0001836 ms | 3.83x faster |
+| Native         | 1,419,635 ops/sec | 0.0007007 ms | —            |
 
 ### 2. encode: Cache Hit [#chromium-2-encode-cache-hit]
 
 | Implementation | Throughput         | Mean          | Comparison    |
 | -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 22,374,046 ops/sec | 0.00004467 ms | 15.00x faster |
-| Native         | 1,491,597 ops/sec  | 0.0006669 ms  | —             |
+| **FastUtf8**       | 21,324,468 ops/sec | 0.00004687 ms | 14.42x faster |
+| Native         | 1,478,770 ops/sec  | 0.0006728 ms  | —             |
 
 ### 3. encode: No Buffer [#chromium-3-encode-no-buffer]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 167,805 ops/sec | 0.005660 ms | 1.01x faster |
-| Native         | 165,805 ops/sec | 0.005725 ms | —            |
+| **FastUtf8**       | 165,654 ops/sec | 0.005731 ms | 1.01x faster |
+| Native         | 164,476 ops/sec | 0.005770 ms | —            |
 
 ### 4. decode [#chromium-4-decode]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 6,572,004 ops/sec | 0.0001519 ms | 1.01x faster |
-| Native         | 6,487,079 ops/sec | 0.0001539 ms | —            |
+| **FastUtf8**       | 6,476,001 ops/sec | 0.0001542 ms | 1.01x faster |
+| Native         | 6,441,801 ops/sec | 0.0001550 ms | —            |
 
-### 5. isValidUtf8 [#chromium-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 28,138,501 ops/sec | 0.00003553 ms | 1.34x faster |
-| Bytes          | 21,040,099 ops/sec | 0.00004751 ms | —            |
-
-### 6. countBytes: Short [#chromium-6-countbytes-short]
+### 5. countBytes: Short [#chromium-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison    |
 | -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 22,768,448 ops/sec | 0.00004390 ms | 16.89x faster |
-| Native         | 1,347,875 ops/sec  | 0.0007381 ms  | —             |
+| **FastUtf8**       | 22,399,542 ops/sec | 0.00004462 ms | 16.75x faster |
+| Native         | 1,337,330 ops/sec  | 0.0007439 ms  | —             |
 
-### 7. countBytes: Long [#chromium-7-countbytes-long]
-
-| Implementation | Throughput      | Mean        | Comparison   |
-| -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 250,439 ops/sec | 0.003845 ms | 1.59x faster |
-| Native         | 157,384 ops/sec | 0.006027 ms | —            |
-
-### 8. encodeInto [#chromium-8-encodeinto]
-
-| Implementation | Throughput        | Mean         | Comparison   |
-| -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 6,922,042 ops/sec | 0.0001443 ms | 1.02x faster |
-| Native         | 6,758,944 ops/sec | 0.0001477 ms | —            |
-
-### 9. decode: Long [#chromium-9-decode-long]
+### 6. countBytes: Long [#chromium-6-countbytes-long]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 170,121 ops/sec | 0.005569 ms | 1.02x faster |
-| Native         | 167,064 ops/sec | 0.005666 ms | —            |
+| **FastUtf8**       | 243,968 ops/sec | 0.003944 ms | 1.54x faster |
+| Native         | 158,041 ops/sec | 0.005999 ms | —            |
 
-### 10. isValidUtf8: Valid bytes [#chromium-10-isvalidutf8-valid-bytes]
+### 7. encodeInto [#chromium-7-encodeinto]
 
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 21,462,423 ops/sec | 0.00004657 ms | 3.28x faster |
-| Native         | 6,552,862 ops/sec  | 0.0001524 ms  | —            |
+| Implementation | Throughput        | Mean         | Comparison |
+| -------------- | ----------------- | ------------ | ---------- |
+| FastUtf8       | 6,630,886 ops/sec | 0.0001506 ms | Tie        |
+| Native         | 6,637,241 ops/sec | 0.0001504 ms | Tie        |
 
-### 11. isValidUtf8: Invalid bytes [#chromium-11-isvalidutf8-invalid-bytes]
+### 8. decode: Long [#chromium-8-decode-long]
 
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 25,177,450 ops/sec | 0.00003970 ms | 55.13x faster |
-| Native         | 456,710 ops/sec    | 0.002144 ms   | —             |
+| Implementation | Throughput      | Mean        | Comparison |
+| -------------- | --------------- | ----------- | ---------- |
+| FastUtf8       | 166,858 ops/sec | 0.005673 ms | Tie        |
+| Native         | 167,457 ops/sec | 0.005653 ms | Tie        |
 
 ## Firefox [#firefox]
 
@@ -412,78 +309,57 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| Native         | 7,194,853 ops/sec | 0.0001390 ms | 1.02x faster |
-| FastUtf8       | 7,084,279 ops/sec | 0.0001411 ms | —            |
+| FastUtf8       | 6,883,952 ops/sec | 0.0001452 ms | —            |
+| **Native**         | 6,940,293 ops/sec | 0.0001441 ms | 1.01x faster |
 
 ### 2. encode: Cache Hit [#firefox-2-encode-cache-hit]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 9,956,739 ops/sec | 0.0001004 ms | 1.41x faster |
-| Native         | 7,047,020 ops/sec | 0.0001419 ms | —            |
+| **FastUtf8**       | 9,812,342 ops/sec | 0.0001019 ms | 1.39x faster |
+| Native         | 7,078,025 ops/sec | 0.0001413 ms | —            |
 
 ### 3. encode: No Buffer [#firefox-3-encode-no-buffer]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| Native         | 240,495 ops/sec | 0.004141 ms | 1.04x faster |
-| FastUtf8       | 232,225 ops/sec | 0.004288 ms | —            |
+| FastUtf8       | 245,138 ops/sec | 0.004063 ms | —            |
+| **Native**         | 248,589 ops/sec | 0.004007 ms | 1.01x faster |
 
 ### 4. decode [#firefox-4-decode]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 5,190,712 ops/sec | 0.0001926 ms | 1.04x faster |
-| Native         | 4,996,057 ops/sec | 0.0002001 ms | —            |
+| **FastUtf8**       | 4,939,834 ops/sec | 0.0002024 ms | 1.01x faster |
+| Native         | 4,908,900 ops/sec | 0.0002037 ms | —            |
 
-### 5. isValidUtf8 [#firefox-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 16,057,509 ops/sec | 0.00006227 ms | 1.43x faster |
-| Bytes          | 11,252,694 ops/sec | 0.00008886 ms | —            |
-
-### 6. countBytes: Short [#firefox-6-countbytes-short]
+### 5. countBytes: Short [#firefox-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 12,744,806 ops/sec | 0.00007846 ms | 1.81x faster |
-| Native         | 7,037,772 ops/sec  | 0.0001421 ms  | —            |
+| **FastUtf8**       | 11,834,360 ops/sec | 0.00008449 ms | 1.78x faster |
+| Native         | 6,647,777 ops/sec  | 0.0001504 ms  | —            |
 
-### 7. countBytes: Long [#firefox-7-countbytes-long]
+### 6. countBytes: Long [#firefox-6-countbytes-long]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| Native         | 270,299 ops/sec | 0.003686 ms | 1.04x faster |
-| FastUtf8       | 259,122 ops/sec | 0.003844 ms | —            |
+| **FastUtf8**       | 314,672 ops/sec | 0.003168 ms | 1.31x faster |
+| Native         | 239,684 ops/sec | 0.004155 ms | —            |
 
-### 8. encodeInto [#firefox-8-encodeinto]
+### 7. encodeInto [#firefox-7-encodeinto]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| Native         | 4,751,935 ops/sec | 0.0002104 ms | 1.05x faster |
-| FastUtf8       | 4,517,000 ops/sec | 0.0002213 ms | —            |
+| **FastUtf8**       | 4,703,615 ops/sec | 0.0002126 ms | 1.03x faster |
+| Native         | 4,558,792 ops/sec | 0.0002193 ms | —            |
 
-### 9. decode: Long [#firefox-9-decode-long]
+### 8. decode: Long [#firefox-8-decode-long]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 418,887 ops/sec | 0.002382 ms | 1.05x faster |
-| Native         | 398,786 ops/sec | 0.002501 ms | —            |
-
-### 10. isValidUtf8: Valid bytes [#firefox-10-isvalidutf8-valid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 10,892,346 ops/sec | 0.00009180 ms | 2.09x faster |
-| Native         | 5,202,329 ops/sec  | 0.0001922 ms  | —            |
-
-### 11. isValidUtf8: Invalid bytes [#firefox-11-isvalidutf8-invalid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 13,239,254 ops/sec | 0.00007553 ms | 34.62x faster |
-| Native         | 382,363 ops/sec    | 0.002609 ms   | —             |
+| **FastUtf8**       | 400,179 ops/sec | 0.002493 ms | 1.03x faster |
+| Native         | 388,618 ops/sec | 0.002567 ms | —            |
 
 ## WebKit [#webkit]
 
@@ -491,75 +367,54 @@ Results depend on the machine and browser versions. Use them as a rough guide fo
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 5,628,961 ops/sec | 0.0001776 ms | 1.37x faster |
-| Native         | 4,099,398 ops/sec | 0.0002439 ms | —            |
+| **FastUtf8**       | 5,425,116 ops/sec | 0.0001843 ms | 1.33x faster |
+| Native         | 4,073,037 ops/sec | 0.0002455 ms | —            |
 
 ### 2. encode: Cache Hit [#webkit-2-encode-cache-hit]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 20,904,532 ops/sec | 0.00004783 ms | 4.87x faster |
-| Native         | 4,294,685 ops/sec  | 0.0002328 ms  | —            |
+| **FastUtf8**       | 20,652,754 ops/sec | 0.00004842 ms | 5.25x faster |
+| Native         | 3,931,366 ops/sec  | 0.0002543 ms  | —            |
 
 ### 3. encode: No Buffer [#webkit-3-encode-no-buffer]
 
-| Implementation | Throughput      | Mean        | Comparison |
-| -------------- | --------------- | ----------- | ---------- |
-| Native         | 745,256 ops/sec | 0.001340 ms | Tie        |
-| FastUtf8       | 744,920 ops/sec | 0.001341 ms | Tie        |
+| Implementation | Throughput      | Mean        | Comparison   |
+| -------------- | --------------- | ----------- | ------------ |
+| **FastUtf8**       | 754,317 ops/sec | 0.001324 ms | 1.01x faster |
+| Native         | 743,186 ops/sec | 0.001344 ms | —            |
 
 ### 4. decode [#webkit-4-decode]
 
-| Implementation | Throughput        | Mean         | Comparison |
-| -------------- | ----------------- | ------------ | ---------- |
-| FastUtf8       | 5,160,898 ops/sec | 0.0001937 ms | Tie        |
-| Native         | 5,141,820 ops/sec | 0.0001944 ms | Tie        |
+| Implementation | Throughput        | Mean         | Comparison   |
+| -------------- | ----------------- | ------------ | ------------ |
+| **FastUtf8**       | 5,312,974 ops/sec | 0.0001882 ms | 1.06x faster |
+| Native         | 5,001,757 ops/sec | 0.0001999 ms | —            |
 
-### 5. isValidUtf8 [#webkit-5-isvalidutf8]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| String         | 29,689,500 ops/sec | 0.00003368 ms | 1.53x faster |
-| Bytes          | 19,383,031 ops/sec | 0.00005159 ms | —            |
-
-### 6. countBytes: Short [#webkit-6-countbytes-short]
+### 5. countBytes: Short [#webkit-5-countbytes-short]
 
 | Implementation | Throughput         | Mean          | Comparison   |
 | -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 27,073,505 ops/sec | 0.00003694 ms | 6.47x faster |
-| Native         | 4,182,183 ops/sec  | 0.0002391 ms  | —            |
+| **FastUtf8**       | 27,867,373 ops/sec | 0.00003588 ms | 6.94x faster |
+| Native         | 4,015,876 ops/sec  | 0.0002490 ms  | —            |
 
-### 7. countBytes: Long [#webkit-7-countbytes-long]
-
-| Implementation | Throughput      | Mean        | Comparison   |
-| -------------- | --------------- | ----------- | ------------ |
-| Native         | 743,534 ops/sec | 0.001343 ms | 1.05x faster |
-| FastUtf8       | 710,630 ops/sec | 0.001405 ms | —            |
-
-### 8. encodeInto [#webkit-8-encodeinto]
+### 6. countBytes: Long [#webkit-6-countbytes-long]
 
 | Implementation | Throughput        | Mean         | Comparison   |
 | -------------- | ----------------- | ------------ | ------------ |
-| FastUtf8       | 6,610,746 ops/sec | 0.0001512 ms | 1.01x faster |
-| Native         | 6,513,797 ops/sec | 0.0001535 ms | —            |
+| **FastUtf8**       | 1,527,499 ops/sec | 0.0006542 ms | 2.14x faster |
+| Native         | 713,492 ops/sec   | 0.001400 ms  | —            |
 
-### 9. decode: Long [#webkit-9-decode-long]
+### 7. encodeInto [#webkit-7-encodeinto]
+
+| Implementation | Throughput        | Mean         | Comparison   |
+| -------------- | ----------------- | ------------ | ------------ |
+| FastUtf8       | 6,677,950 ops/sec | 0.0001497 ms | —            |
+| **Native**         | 6,748,708 ops/sec | 0.0001482 ms | 1.01x faster |
+
+### 8. decode: Long [#webkit-8-decode-long]
 
 | Implementation | Throughput      | Mean        | Comparison   |
 | -------------- | --------------- | ----------- | ------------ |
-| FastUtf8       | 181,462 ops/sec | 0.005481 ms | 1.01x faster |
-| Native         | 179,858 ops/sec | 0.005529 ms | —            |
-
-### 10. isValidUtf8: Valid bytes [#webkit-10-isvalidutf8-valid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison   |
-| -------------- | ------------------ | ------------- | ------------ |
-| FastUtf8       | 19,233,061 ops/sec | 0.00005199 ms | 3.73x faster |
-| Native         | 5,151,560 ops/sec  | 0.0001941 ms  | —            |
-
-### 11. isValidUtf8: Invalid bytes [#webkit-11-isvalidutf8-invalid-bytes]
-
-| Implementation | Throughput         | Mean          | Comparison    |
-| -------------- | ------------------ | ------------- | ------------- |
-| FastUtf8       | 25,711,086 ops/sec | 0.00003889 ms | 17.86x faster |
-| Native         | 1,439,477 ops/sec  | 0.0006942 ms  | —             |
+| FastUtf8       | 182,354 ops/sec | 0.005454 ms | —            |
+| **Native**         | 183,771 ops/sec | 0.005412 ms | 1.01x faster |

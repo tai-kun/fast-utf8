@@ -1,69 +1,21 @@
 // oxlint-disable no-console
-import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const ENVIRONMENTS = [
-  "node22",
-  "node24",
-  "node26",
-  "bun",
-  "chromium",
-  "firefox",
-  "webkit",
-] as const;
-
-type Environment = (typeof ENVIRONMENTS)[number];
-
-interface EnvironmentHeading {
-  readonly label: string;
-  readonly anchor: string;
-}
-
-const ENVIRONMENT_HEADINGS: Record<Environment, EnvironmentHeading> = {
-  bun: {
-    label: "Bun",
-    anchor: "bun",
-  },
-  node22: {
-    label: "Node.js 22",
-    anchor: "nodejs-22",
-  },
-  node24: {
-    label: "Node.js 24",
-    anchor: "nodejs-24",
-  },
-  node26: {
-    label: "Node.js 26",
-    anchor: "nodejs-26",
-  },
-  webkit: {
-    label: "WebKit",
-    anchor: "webkit",
-  },
-  firefox: {
-    label: "Firefox",
-    anchor: "firefox",
-  },
-  chromium: {
-    label: "Chromium",
-    anchor: "chromium",
-  },
-};
-
-interface BenchmarkEntry {
-  readonly hz: number;
-  readonly mean: number;
-  readonly name: string;
-}
-
-interface BenchmarkGroup {
-  readonly title: string;
-  readonly entries: BenchmarkEntry[];
-}
-
-interface BenchmarkReport {
-  readonly groups: BenchmarkGroup[];
-}
+import {
+  formatHz,
+  ENVIRONMENTS,
+  orderEntries,
+  WEBSITE_ROOT,
+  findLatestRun,
+  formatRunName,
+  BENCHMARKS_DIR,
+  PACKAGE_JSON_PATH,
+  readPackageVersion,
+  ENVIRONMENT_HEADINGS,
+  readEnvironmentReport,
+} from "./_benchmark-report.ts";
+import type { Environment, BenchmarkReport } from "./_benchmark-report.ts";
 
 interface LocaleText {
   readonly tie: string;
@@ -77,171 +29,9 @@ interface LocaleText {
   readonly throughput: string;
   readonly description: string;
   readonly implementation: string;
+  readonly imageAlt: string;
   readonly faster: (ratio: string) => string;
   readonly intro: (version: string, measured: string) => string;
-}
-
-const websiteRoot = resolve(import.meta.dirname, "..");
-
-function asString(value: unknown): string {
-  if (typeof value !== "string") {
-    throw new Error("文字列ではありません。");
-  }
-
-  return value;
-}
-
-function asNumber(value: unknown): number {
-  if (typeof value !== "number" || Number.isNaN(value)) {
-    throw new Error("数値ではありません。");
-  }
-
-  return value;
-}
-
-function parseMean(value: unknown): number {
-  if (typeof value !== "object" || value === null || !("mean" in value)) {
-    throw new Error("ベンチマーク結果の形式が正しくありません。");
-  }
-
-  return asNumber(value.mean);
-}
-
-function parseTask(task: unknown): BenchmarkEntry {
-  if (
-    typeof task !== "object" ||
-    task === null ||
-    !("name" in task) ||
-    !("latency" in task) ||
-    !("throughput" in task)
-  ) {
-    throw new Error("ベンチマーク結果の形式が正しくありません。");
-  }
-
-  return {
-    hz: parseMean(task.throughput),
-    mean: parseMean(task.latency),
-    name: asString(task.name),
-  };
-}
-
-function parseBenchmark(benchmark: unknown): BenchmarkGroup {
-  if (
-    typeof benchmark !== "object" ||
-    benchmark === null ||
-    !("name" in benchmark) ||
-    !("tasks" in benchmark) ||
-    !Array.isArray(benchmark.tasks)
-  ) {
-    throw new Error("ベンチマーク結果の形式が正しくありません。");
-  }
-
-  const tasks: readonly unknown[] = benchmark.tasks;
-
-  return {
-    title: asString(benchmark.name),
-    entries: tasks.map(parseTask),
-  };
-}
-
-function parseReport(raw: unknown): BenchmarkReport {
-  if (
-    typeof raw !== "object" ||
-    raw === null ||
-    !("testResults" in raw) ||
-    !Array.isArray(raw.testResults)
-  ) {
-    throw new Error("ベンチマーク結果の形式が正しくありません。");
-  }
-
-  const groups: BenchmarkGroup[] = [];
-  const testResults: readonly unknown[] = raw.testResults;
-
-  for (const testResult of testResults) {
-    if (
-      typeof testResult !== "object" ||
-      testResult === null ||
-      !("assertionResults" in testResult) ||
-      !Array.isArray(testResult.assertionResults)
-    ) {
-      throw new Error("ベンチマーク結果の形式が正しくありません。");
-    }
-
-    const assertionResults: readonly unknown[] = testResult.assertionResults;
-
-    for (const assertion of assertionResults) {
-      if (typeof assertion !== "object" || assertion === null) {
-        throw new Error("ベンチマーク結果の形式が正しくありません。");
-      }
-
-      if (!("benchmarks" in assertion) || !Array.isArray(assertion.benchmarks)) {
-        continue;
-      }
-
-      const benchmarks: readonly unknown[] = assertion.benchmarks;
-
-      for (const benchmark of benchmarks) {
-        groups.push(parseBenchmark(benchmark));
-      }
-    }
-  }
-
-  return { groups };
-}
-
-function isEnoentError(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
-}
-
-function isCompleteRun(benchmarksDir: string, runName: string): boolean {
-  const runDir = resolve(benchmarksDir, runName);
-
-  return ENVIRONMENTS.every((environment) => existsSync(resolve(runDir, `${environment}.json`)));
-}
-
-function findLatestRun(benchmarksDir: string): string {
-  let runs: string[] = [];
-
-  try {
-    runs = readdirSync(benchmarksDir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && /^\d{8}-\d{6}$/.test(entry.name))
-      .map((entry) => entry.name)
-      .sort();
-  } catch (error) {
-    if (!isEnoentError(error)) {
-      throw error;
-    }
-  }
-
-  if (runs.length === 0) {
-    throw new Error(
-      "計測結果がありません。先に packages/fast-utf8 で `mise run bench` を実行してください。",
-    );
-  }
-
-  for (const runName of runs.reverse()) {
-    if (isCompleteRun(benchmarksDir, runName)) {
-      return runName;
-    }
-  }
-
-  throw new Error(
-    "7 環境すべての計測結果が揃った run がありません。先に packages/fast-utf8 で `mise run bench` を実行してください。",
-  );
-}
-
-function formatRunName(runName: string): string {
-  const matched = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(runName);
-
-  if (matched === null) {
-    return runName;
-  }
-
-  return `${matched[1]}-${matched[2]}-${matched[3]} ${matched[4]}:${matched[5]}:${matched[6]}`;
-}
-
-function formatHz(hz: number, unit: string): string {
-  return `${Math.round(hz).toLocaleString("en-US")} ${unit}`;
 }
 
 const JAPANESE_TEXT: LocaleText = {
@@ -254,6 +44,7 @@ const JAPANESE_TEXT: LocaleText = {
   title: "ベンチマーク",
   faster: (ratio) => `${ratio} 倍速い`,
   hzUnit: "回/秒",
+  imageAlt: "全実行環境のベンチマーク結果を表した横棒グラフ",
   generated:
     "{/* このファイルは自動生成です。直接編集せず scripts/update-benchmark.ts を実行してください。 */}",
   comparison: "比較",
@@ -272,6 +63,7 @@ const ENGLISH_TEXT: LocaleText = {
   title: "Benchmark",
   faster: (ratio) => `${ratio}x faster`,
   hzUnit: "ops/sec",
+  imageAlt: "Horizontal bar chart of benchmark results across all runtimes",
   generated:
     "{/* This file is auto-generated. Run scripts/update-benchmark.ts instead of editing it directly. */}",
   comparison: "Comparison",
@@ -302,7 +94,7 @@ function isFullWidthCodePoint(codePoint: number): boolean {
 function displayWidth(value: string): number {
   let width = 0;
 
-  for (const character of value) {
+  for (const character of value.replaceAll("**", "")) {
     const codePoint = character.codePointAt(0) ?? 0;
     width += isFullWidthCodePoint(codePoint) ? 2 : 1;
   }
@@ -349,6 +141,8 @@ function renderPage(
     text.note,
     ":::",
     "",
+    `![${text.imageAlt}](/benchmark.svg)`,
+    "",
   ];
 
   for (const environment of ENVIRONMENTS) {
@@ -363,7 +157,7 @@ function renderPage(
     }
 
     for (const group of groups) {
-      if (group.entries.length === 0) {
+      if (group.title.includes("isValidUtf8") || group.entries.length === 0) {
         continue;
       }
 
@@ -374,19 +168,21 @@ function renderPage(
       const ratio = winner.hz / slowest.hz;
       const rows: string[][] = [];
 
-      for (const entry of group.entries) {
+      for (const entry of orderEntries(group.entries)) {
         let comparison = "—";
+        let name = entry.name;
 
         if (group.entries.length >= 2) {
           if (ratio < 1.005) {
             comparison = text.tie;
           } else if (entry.name === winner.name) {
             comparison = text.faster(ratio.toFixed(2));
+            name = `**${name}**`;
           }
         }
 
         rows.push([
-          entry.name,
+          name,
           formatHz(entry.hz, text.hzUnit),
           `${entry.mean.toPrecision(4)} ms`,
           comparison,
@@ -403,28 +199,10 @@ function renderPage(
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
-function readEnvironmentReport(runDir: string, environment: Environment): BenchmarkReport {
-  const raw: unknown = JSON.parse(readFileSync(resolve(runDir, `${environment}.json`), "utf8"));
-  return parseReport(raw);
-}
-
-function readPackageVersion(filePath: string): string {
-  const packageJson: unknown = JSON.parse(readFileSync(filePath, "utf8"));
-
-  if (typeof packageJson !== "object" || packageJson === null || !("version" in packageJson)) {
-    throw new Error("package.json の形式が正しくありません。");
-  }
-
-  return asString(packageJson.version);
-}
-
 function main(): number {
-  const benchmarksDir = resolve(websiteRoot, "..", "packages", "fast-utf8", ".tmp", "benchmarks");
-  const runName = findLatestRun(benchmarksDir);
-  const runDir = resolve(benchmarksDir, runName);
-  const packageVersion = readPackageVersion(
-    resolve(websiteRoot, "..", "packages", "fast-utf8", "package.json"),
-  );
+  const runName = findLatestRun(BENCHMARKS_DIR);
+  const runDir = resolve(BENCHMARKS_DIR, runName);
+  const packageVersion = readPackageVersion(PACKAGE_JSON_PATH);
 
   const reports: Record<Environment, BenchmarkReport> = {
     bun: readEnvironmentReport(runDir, "bun"),
@@ -442,8 +220,8 @@ function main(): number {
   ] as const) {
     const benchmarkDir =
       locale === "ja"
-        ? resolve(websiteRoot, "docs", "benchmark")
-        : resolve(websiteRoot, "docs", locale, "benchmark");
+        ? resolve(WEBSITE_ROOT, "docs", "benchmark")
+        : resolve(WEBSITE_ROOT, "docs", locale, "benchmark");
     const filePath = resolve(benchmarkDir, "index.mdx");
     mkdirSync(benchmarkDir, { recursive: true });
     writeFileSync(filePath, renderPage(text, packageVersion, runName, reports));

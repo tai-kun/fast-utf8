@@ -3,7 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "blume build"
+    "benchmark:chart": "node ./scripts/generate-benchmark-chart.ts",
+    "build": "blume build",
+    "dev": "blume dev",
+    "prebuild": "pnpm run benchmark:chart",
+    "predev": "pnpm run benchmark:chart"
   },
   "devDependencies": {
     "@tai-kun/blume-integrations": "0.0.2",

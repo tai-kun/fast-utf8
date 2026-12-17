@@ -61,6 +61,26 @@ describe("countBytes の境界", () => {
       expect(sut.countBytes(input)).toBe(encodeReference(input).length);
     }
   });
+
+  test("戦略の閾値と保持上限付近の長さで参照実装と一致する", ({ expect }) => {
+    // 準備
+    const sut = new FastUtf8({ caching: false });
+    const lengths = [511, 512, 1023, 1024, 21_845, 21_846] as const;
+    const mixedPattern = "aあ\uD800\uD83D\uDE00";
+    const makeInputs = (length: number): [string, string][] => [
+      ["ascii", "a".repeat(length)],
+      ["日本語", "あ".repeat(length)],
+      ["混在", mixedPattern.repeat(Math.ceil(length / mixedPattern.length)).slice(0, length)],
+      ["孤立サロゲート", "\uD800".repeat(length)],
+    ];
+
+    // 実行・検証
+    for (const length of lengths) {
+      for (const [_label, input] of makeInputs(length)) {
+        expect(sut.countBytes(input)).toBe(encodeReference(input).length);
+      }
+    }
+  });
 });
 
 describe("isValidUtf8 の境界", () => {

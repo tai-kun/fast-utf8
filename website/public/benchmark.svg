@@ -1,0 +1,596 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="2694" viewBox="0 0 1000 2694" role="img" aria-labelledby="benchmark-chart-title benchmark-chart-desc">
+  <title id="benchmark-chart-title">fast-utf8 benchmark results (v0.0.9)</title>
+  <desc id="benchmark-chart-desc">Horizontal bar chart of measured throughput in ops/sec for fast-utf8 v0.0.9 (measured 2026-12-17 17:16:25) across 7 environments and 8 benchmark items. Each item is scaled relative to its fastest implementation.</desc>
+  <style><![CDATA[
+  text {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .background { fill: #ffffff; }
+  .title { fill: #0f172a; font-size: 28px; font-weight: 700; }
+  .subtitle { fill: #475569; font-size: 14px; }
+  .note { fill: #64748b; font-size: 12px; }
+  .legend-label { fill: #334155; font-size: 13px; font-weight: 600; }
+  .card { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+  .card-divider { stroke: #e2e8f0; stroke-width: 1; }
+  .environment-title { fill: #0f172a; font-size: 17px; font-weight: 700; }
+  .item-title { fill: #1e293b; font-size: 14px; font-weight: 600; }
+  .entry-label { fill: #334155; font-size: 12px; }
+  .value-label { fill: #475569; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .empty-label { fill: #64748b; font-size: 13px; }
+  .bar-track { fill: #e2e8f0; }
+  .bar-fast { fill: #2563eb; }
+  .bar-native { fill: #ea580c; }
+  .bar-other-1 { fill: #059669; }
+  .bar-other-2 { fill: #7c3aed; }
+  .bar-other-3 { fill: #db2777; }
+
+  @media (prefers-color-scheme: dark) {
+    .background { fill: #0b1220; }
+    .title { fill: #f1f5f9; }
+    .subtitle { fill: #cbd5e1; }
+    .note { fill: #94a3b8; }
+    .legend-label { fill: #e2e8f0; }
+    .card { fill: #111827; stroke: #1f2937; }
+    .card-divider { stroke: #1f2937; }
+    .environment-title { fill: #f1f5f9; }
+    .item-title { fill: #e2e8f0; }
+    .entry-label { fill: #cbd5e1; }
+    .value-label { fill: #94a3b8; }
+    .empty-label { fill: #94a3b8; }
+    .bar-track { fill: #1f2937; }
+    .bar-fast { fill: #60a5fa; }
+    .bar-native { fill: #fb923c; }
+    .bar-other-1 { fill: #34d399; }
+    .bar-other-2 { fill: #a78bfa; }
+    .bar-other-3 { fill: #f472b6; }
+  }
+]]></style>
+  <rect class="background" x="0" y="0" width="1000" height="2694" />
+  <text class="title" x="32" y="50">fast-utf8 benchmark results</text>
+  <text class="subtitle" x="32" y="78">fast-utf8 v0.0.9 · measured 2026-12-17 17:16:25</text>
+  <rect class="bar-fast" x="32" y="91" width="14" height="14" rx="3" />
+  <text class="legend-label" x="52" y="103">FastUtf8</text>
+  <rect class="bar-native" x="134" y="91" width="14" height="14" rx="3" />
+  <text class="legend-label" x="154" y="103">Native</text>
+  <text class="note" x="32" y="128">Each item is scaled to its own maximum throughput; labels show measured ops/sec.</text>
+  <g class="environment" data-environment="node22">
+  <rect class="card" x="32" y="148" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="178">Node.js 22</text>
+  <line class="card-divider" x1="56" y1="190" x2="944" y2="190" />
+  <text class="item-title" x="56" y="210">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="230">FastUtf8</text>
+  <rect class="bar-track" x="116" y="218" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="218" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="230" text-anchor="end">13,585,232 ops/sec</text>
+  <text class="entry-label" x="56" y="252">Native</text>
+  <rect class="bar-track" x="116" y="240" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="240" width="74.78" height="16" rx="4" />
+  <text class="value-label" x="488" y="252" text-anchor="end">4,617,602 ops/sec</text>
+  <text class="item-title" x="512" y="210">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="230">FastUtf8</text>
+  <rect class="bar-track" x="572" y="218" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="218" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="230" text-anchor="end">34,424,227 ops/sec</text>
+  <text class="entry-label" x="512" y="252">Native</text>
+  <rect class="bar-track" x="572" y="240" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="240" width="29.01" height="16" rx="4" />
+  <text class="value-label" x="944" y="252" text-anchor="end">4,539,545 ops/sec</text>
+  <text class="item-title" x="56" y="282">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="302">FastUtf8</text>
+  <rect class="bar-track" x="116" y="290" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="290" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="302" text-anchor="end">405,907 ops/sec</text>
+  <text class="entry-label" x="56" y="324">Native</text>
+  <rect class="bar-track" x="116" y="312" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="312" width="144.15" height="16" rx="4" />
+  <text class="value-label" x="488" y="324" text-anchor="end">265,963 ops/sec</text>
+  <text class="item-title" x="512" y="282">4. decode</text>
+  <text class="entry-label" x="512" y="302">FastUtf8</text>
+  <rect class="bar-track" x="572" y="290" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="290" width="216.43" height="16" rx="4" />
+  <text class="value-label" x="944" y="302" text-anchor="end">7,269,372 ops/sec</text>
+  <text class="entry-label" x="512" y="324">Native</text>
+  <rect class="bar-track" x="572" y="312" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="312" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="324" text-anchor="end">7,389,363 ops/sec</text>
+  <text class="item-title" x="56" y="354">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="374">FastUtf8</text>
+  <rect class="bar-track" x="116" y="362" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="362" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="374" text-anchor="end">22,724,531 ops/sec</text>
+  <text class="entry-label" x="56" y="396">Native</text>
+  <rect class="bar-track" x="116" y="384" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="384" width="45.03" height="16" rx="4" />
+  <text class="value-label" x="488" y="396" text-anchor="end">4,651,584 ops/sec</text>
+  <text class="item-title" x="512" y="354">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="374">FastUtf8</text>
+  <rect class="bar-track" x="572" y="362" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="362" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="374" text-anchor="end">558,430 ops/sec</text>
+  <text class="entry-label" x="512" y="396">Native</text>
+  <rect class="bar-track" x="572" y="384" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="384" width="103.72" height="16" rx="4" />
+  <text class="value-label" x="944" y="396" text-anchor="end">263,277 ops/sec</text>
+  <text class="item-title" x="56" y="426">7. encodeInto</text>
+  <text class="entry-label" x="56" y="446">FastUtf8</text>
+  <rect class="bar-track" x="116" y="434" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="434" width="219.17" height="16" rx="4" />
+  <text class="value-label" x="488" y="446" text-anchor="end">21,705,986 ops/sec</text>
+  <text class="entry-label" x="56" y="468">Native</text>
+  <rect class="bar-track" x="116" y="456" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="456" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="468" text-anchor="end">21,787,970 ops/sec</text>
+  <text class="item-title" x="512" y="426">8. decode: Long</text>
+  <text class="entry-label" x="512" y="446">FastUtf8</text>
+  <rect class="bar-track" x="572" y="434" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="434" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="446" text-anchor="end">72,257 ops/sec</text>
+  <text class="entry-label" x="512" y="468">Native</text>
+  <rect class="bar-track" x="572" y="456" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="456" width="219.19" height="16" rx="4" />
+  <text class="value-label" x="944" y="468" text-anchor="end">71,992 ops/sec</text>
+  </g>
+  <g class="environment" data-environment="node24">
+  <rect class="card" x="32" y="510" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="540">Node.js 24</text>
+  <line class="card-divider" x1="56" y1="552" x2="944" y2="552" />
+  <text class="item-title" x="56" y="572">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="592">FastUtf8</text>
+  <rect class="bar-track" x="116" y="580" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="580" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="592" text-anchor="end">12,773,512 ops/sec</text>
+  <text class="entry-label" x="56" y="614">Native</text>
+  <rect class="bar-track" x="116" y="602" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="602" width="68.93" height="16" rx="4" />
+  <text class="value-label" x="488" y="614" text-anchor="end">4,002,448 ops/sec</text>
+  <text class="item-title" x="512" y="572">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="592">FastUtf8</text>
+  <rect class="bar-track" x="572" y="580" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="580" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="592" text-anchor="end">36,338,067 ops/sec</text>
+  <text class="entry-label" x="512" y="614">Native</text>
+  <rect class="bar-track" x="572" y="602" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="602" width="24.33" height="16" rx="4" />
+  <text class="value-label" x="944" y="614" text-anchor="end">4,018,947 ops/sec</text>
+  <text class="item-title" x="56" y="644">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="664">FastUtf8</text>
+  <rect class="bar-track" x="116" y="652" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="652" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="664" text-anchor="end">261,932 ops/sec</text>
+  <text class="entry-label" x="56" y="686">Native</text>
+  <rect class="bar-track" x="116" y="674" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="674" width="171" height="16" rx="4" />
+  <text class="value-label" x="488" y="686" text-anchor="end">203,590 ops/sec</text>
+  <text class="item-title" x="512" y="644">4. decode</text>
+  <text class="entry-label" x="512" y="664">FastUtf8</text>
+  <rect class="bar-track" x="572" y="652" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="652" width="218.43" height="16" rx="4" />
+  <text class="value-label" x="944" y="664" text-anchor="end">6,120,043 ops/sec</text>
+  <text class="entry-label" x="512" y="686">Native</text>
+  <rect class="bar-track" x="572" y="674" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="674" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="686" text-anchor="end">6,163,903 ops/sec</text>
+  <text class="item-title" x="56" y="716">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="736">FastUtf8</text>
+  <rect class="bar-track" x="116" y="724" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="724" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="736" text-anchor="end">23,961,946 ops/sec</text>
+  <text class="entry-label" x="56" y="758">Native</text>
+  <rect class="bar-track" x="116" y="746" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="746" width="34.84" height="16" rx="4" />
+  <text class="value-label" x="488" y="758" text-anchor="end">3,794,688 ops/sec</text>
+  <text class="item-title" x="512" y="716">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="736">FastUtf8</text>
+  <rect class="bar-track" x="572" y="724" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="724" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="736" text-anchor="end">580,624 ops/sec</text>
+  <text class="entry-label" x="512" y="758">Native</text>
+  <rect class="bar-track" x="572" y="746" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="746" width="79.08" height="16" rx="4" />
+  <text class="value-label" x="944" y="758" text-anchor="end">208,712 ops/sec</text>
+  <text class="item-title" x="56" y="788">7. encodeInto</text>
+  <text class="entry-label" x="56" y="808">FastUtf8</text>
+  <rect class="bar-track" x="116" y="796" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="796" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="808" text-anchor="end">19,877,089 ops/sec</text>
+  <text class="entry-label" x="56" y="830">Native</text>
+  <rect class="bar-track" x="116" y="818" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="818" width="216.63" height="16" rx="4" />
+  <text class="value-label" x="488" y="830" text-anchor="end">19,572,256 ops/sec</text>
+  <text class="item-title" x="512" y="788">8. decode: Long</text>
+  <text class="entry-label" x="512" y="808">FastUtf8</text>
+  <rect class="bar-track" x="572" y="796" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="796" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="808" text-anchor="end">524,185 ops/sec</text>
+  <text class="entry-label" x="512" y="830">Native</text>
+  <rect class="bar-track" x="572" y="818" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="818" width="219.79" height="16" rx="4" />
+  <text class="value-label" x="944" y="830" text-anchor="end">523,686 ops/sec</text>
+  </g>
+  <g class="environment" data-environment="node26">
+  <rect class="card" x="32" y="872" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="902">Node.js 26</text>
+  <line class="card-divider" x1="56" y1="914" x2="944" y2="914" />
+  <text class="item-title" x="56" y="934">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="954">FastUtf8</text>
+  <rect class="bar-track" x="116" y="942" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="942" width="214.41" height="16" rx="4" />
+  <text class="value-label" x="488" y="954" text-anchor="end">11,725,367 ops/sec</text>
+  <text class="entry-label" x="56" y="976">Native</text>
+  <rect class="bar-track" x="116" y="964" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="964" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="976" text-anchor="end">12,030,846 ops/sec</text>
+  <text class="item-title" x="512" y="934">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="954">FastUtf8</text>
+  <rect class="bar-track" x="572" y="942" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="942" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="954" text-anchor="end">36,503,467 ops/sec</text>
+  <text class="entry-label" x="512" y="976">Native</text>
+  <rect class="bar-track" x="572" y="964" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="964" width="72.1" height="16" rx="4" />
+  <text class="value-label" x="944" y="976" text-anchor="end">11,962,856 ops/sec</text>
+  <text class="item-title" x="56" y="1006">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="1026">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1014" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1014" width="211.89" height="16" rx="4" />
+  <text class="value-label" x="488" y="1026" text-anchor="end">970,024 ops/sec</text>
+  <text class="entry-label" x="56" y="1048">Native</text>
+  <rect class="bar-track" x="116" y="1036" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1036" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1048" text-anchor="end">1,007,150 ops/sec</text>
+  <text class="item-title" x="512" y="1006">4. decode</text>
+  <text class="entry-label" x="512" y="1026">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1014" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1014" width="217.98" height="16" rx="4" />
+  <text class="value-label" x="944" y="1026" text-anchor="end">6,145,739 ops/sec</text>
+  <text class="entry-label" x="512" y="1048">Native</text>
+  <rect class="bar-track" x="572" y="1036" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1036" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1048" text-anchor="end">6,202,712 ops/sec</text>
+  <text class="item-title" x="56" y="1078">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="1098">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1086" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1086" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1098" text-anchor="end">26,088,610 ops/sec</text>
+  <text class="entry-label" x="56" y="1120">Native</text>
+  <rect class="bar-track" x="116" y="1108" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1108" width="101.72" height="16" rx="4" />
+  <text class="value-label" x="488" y="1120" text-anchor="end">12,062,692 ops/sec</text>
+  <text class="item-title" x="512" y="1078">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="1098">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1086" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1086" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1098" text-anchor="end">4,303,797 ops/sec</text>
+  <text class="entry-label" x="512" y="1120">Native</text>
+  <rect class="bar-track" x="572" y="1108" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1108" width="50.87" height="16" rx="4" />
+  <text class="value-label" x="944" y="1120" text-anchor="end">995,156 ops/sec</text>
+  <text class="item-title" x="56" y="1150">7. encodeInto</text>
+  <text class="entry-label" x="56" y="1170">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1158" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1158" width="218.46" height="16" rx="4" />
+  <text class="value-label" x="488" y="1170" text-anchor="end">17,924,553 ops/sec</text>
+  <text class="entry-label" x="56" y="1192">Native</text>
+  <rect class="bar-track" x="116" y="1180" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1180" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1192" text-anchor="end">18,051,305 ops/sec</text>
+  <text class="item-title" x="512" y="1150">8. decode: Long</text>
+  <text class="entry-label" x="512" y="1170">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1158" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1158" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1170" text-anchor="end">510,563 ops/sec</text>
+  <text class="entry-label" x="512" y="1192">Native</text>
+  <rect class="bar-track" x="572" y="1180" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1180" width="219.07" height="16" rx="4" />
+  <text class="value-label" x="944" y="1192" text-anchor="end">508,413 ops/sec</text>
+  </g>
+  <g class="environment" data-environment="bun">
+  <rect class="card" x="32" y="1234" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="1264">Bun</text>
+  <line class="card-divider" x1="56" y1="1276" x2="944" y2="1276" />
+  <text class="item-title" x="56" y="1296">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="1316">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1304" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1304" width="216.61" height="16" rx="4" />
+  <text class="value-label" x="488" y="1316" text-anchor="end">16,892,716 ops/sec</text>
+  <text class="entry-label" x="56" y="1338">Native</text>
+  <rect class="bar-track" x="116" y="1326" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1326" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1338" text-anchor="end">17,157,364 ops/sec</text>
+  <text class="item-title" x="512" y="1296">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="1316">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1304" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1304" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1316" text-anchor="end">26,574,386 ops/sec</text>
+  <text class="entry-label" x="512" y="1338">Native</text>
+  <rect class="bar-track" x="572" y="1326" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1326" width="141.49" height="16" rx="4" />
+  <text class="value-label" x="944" y="1338" text-anchor="end">17,091,036 ops/sec</text>
+  <text class="item-title" x="56" y="1368">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="1388">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1376" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1376" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1388" text-anchor="end">1,507,610 ops/sec</text>
+  <text class="entry-label" x="56" y="1410">Native</text>
+  <rect class="bar-track" x="116" y="1398" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1398" width="218.92" height="16" rx="4" />
+  <text class="value-label" x="488" y="1410" text-anchor="end">1,500,187 ops/sec</text>
+  <text class="item-title" x="512" y="1368">4. decode</text>
+  <text class="entry-label" x="512" y="1388">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1376" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1376" width="218.58" height="16" rx="4" />
+  <text class="value-label" x="944" y="1388" text-anchor="end">11,968,892 ops/sec</text>
+  <text class="entry-label" x="512" y="1410">Native</text>
+  <rect class="bar-track" x="572" y="1398" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1398" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1410" text-anchor="end">12,046,387 ops/sec</text>
+  <text class="item-title" x="56" y="1440">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="1460">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1448" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1448" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1460" text-anchor="end">23,171,448 ops/sec</text>
+  <text class="entry-label" x="56" y="1482">Native</text>
+  <rect class="bar-track" x="116" y="1470" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1470" width="163.19" height="16" rx="4" />
+  <text class="value-label" x="488" y="1482" text-anchor="end">17,188,110 ops/sec</text>
+  <text class="item-title" x="512" y="1440">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="1460">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1448" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1448" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1460" text-anchor="end">4,969,658 ops/sec</text>
+  <text class="entry-label" x="512" y="1482">Native</text>
+  <rect class="bar-track" x="572" y="1470" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1470" width="65.86" height="16" rx="4" />
+  <text class="value-label" x="944" y="1482" text-anchor="end">1,487,705 ops/sec</text>
+  <text class="item-title" x="56" y="1512">7. encodeInto</text>
+  <text class="entry-label" x="56" y="1532">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1520" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1520" width="211.79" height="16" rx="4" />
+  <text class="value-label" x="488" y="1532" text-anchor="end">20,025,343 ops/sec</text>
+  <text class="entry-label" x="56" y="1554">Native</text>
+  <rect class="bar-track" x="116" y="1542" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1542" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1554" text-anchor="end">20,801,648 ops/sec</text>
+  <text class="item-title" x="512" y="1512">8. decode: Long</text>
+  <text class="entry-label" x="512" y="1532">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1520" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1520" width="219.28" height="16" rx="4" />
+  <text class="value-label" x="944" y="1532" text-anchor="end">576,662 ops/sec</text>
+  <text class="entry-label" x="512" y="1554">Native</text>
+  <rect class="bar-track" x="572" y="1542" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1542" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1554" text-anchor="end">578,546 ops/sec</text>
+  </g>
+  <g class="environment" data-environment="chromium">
+  <rect class="card" x="32" y="1596" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="1626">Chromium</text>
+  <line class="card-divider" x1="56" y1="1638" x2="944" y2="1638" />
+  <text class="item-title" x="56" y="1658">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="1678">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1666" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1666" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1678" text-anchor="end">5,435,887 ops/sec</text>
+  <text class="entry-label" x="56" y="1700">Native</text>
+  <rect class="bar-track" x="116" y="1688" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1688" width="57.46" height="16" rx="4" />
+  <text class="value-label" x="488" y="1700" text-anchor="end">1,419,635 ops/sec</text>
+  <text class="item-title" x="512" y="1658">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="1678">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1666" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1666" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1678" text-anchor="end">21,324,468 ops/sec</text>
+  <text class="entry-label" x="512" y="1700">Native</text>
+  <rect class="bar-track" x="572" y="1688" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1688" width="15.26" height="16" rx="4" />
+  <text class="value-label" x="944" y="1700" text-anchor="end">1,478,770 ops/sec</text>
+  <text class="item-title" x="56" y="1730">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="1750">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1738" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1738" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1750" text-anchor="end">165,654 ops/sec</text>
+  <text class="entry-label" x="56" y="1772">Native</text>
+  <rect class="bar-track" x="116" y="1760" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1760" width="218.44" height="16" rx="4" />
+  <text class="value-label" x="488" y="1772" text-anchor="end">164,476 ops/sec</text>
+  <text class="item-title" x="512" y="1730">4. decode</text>
+  <text class="entry-label" x="512" y="1750">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1738" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1738" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1750" text-anchor="end">6,476,001 ops/sec</text>
+  <text class="entry-label" x="512" y="1772">Native</text>
+  <rect class="bar-track" x="572" y="1760" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1760" width="218.84" height="16" rx="4" />
+  <text class="value-label" x="944" y="1772" text-anchor="end">6,441,801 ops/sec</text>
+  <text class="item-title" x="56" y="1802">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="1822">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1810" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1810" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1822" text-anchor="end">22,399,542 ops/sec</text>
+  <text class="entry-label" x="56" y="1844">Native</text>
+  <rect class="bar-track" x="116" y="1832" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1832" width="13.13" height="16" rx="4" />
+  <text class="value-label" x="488" y="1844" text-anchor="end">1,337,330 ops/sec</text>
+  <text class="item-title" x="512" y="1802">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="1822">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1810" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1810" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1822" text-anchor="end">243,968 ops/sec</text>
+  <text class="entry-label" x="512" y="1844">Native</text>
+  <rect class="bar-track" x="572" y="1832" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1832" width="142.51" height="16" rx="4" />
+  <text class="value-label" x="944" y="1844" text-anchor="end">158,041 ops/sec</text>
+  <text class="item-title" x="56" y="1874">7. encodeInto</text>
+  <text class="entry-label" x="56" y="1894">FastUtf8</text>
+  <rect class="bar-track" x="116" y="1882" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="1882" width="219.79" height="16" rx="4" />
+  <text class="value-label" x="488" y="1894" text-anchor="end">6,630,886 ops/sec</text>
+  <text class="entry-label" x="56" y="1916">Native</text>
+  <rect class="bar-track" x="116" y="1904" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="1904" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="1916" text-anchor="end">6,637,241 ops/sec</text>
+  <text class="item-title" x="512" y="1874">8. decode: Long</text>
+  <text class="entry-label" x="512" y="1894">FastUtf8</text>
+  <rect class="bar-track" x="572" y="1882" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="1882" width="219.21" height="16" rx="4" />
+  <text class="value-label" x="944" y="1894" text-anchor="end">166,858 ops/sec</text>
+  <text class="entry-label" x="512" y="1916">Native</text>
+  <rect class="bar-track" x="572" y="1904" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="1904" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="1916" text-anchor="end">167,457 ops/sec</text>
+  </g>
+  <g class="environment" data-environment="firefox">
+  <rect class="card" x="32" y="1958" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="1988">Firefox</text>
+  <line class="card-divider" x1="56" y1="2000" x2="944" y2="2000" />
+  <text class="item-title" x="56" y="2020">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="2040">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2028" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2028" width="218.21" height="16" rx="4" />
+  <text class="value-label" x="488" y="2040" text-anchor="end">6,883,952 ops/sec</text>
+  <text class="entry-label" x="56" y="2062">Native</text>
+  <rect class="bar-track" x="116" y="2050" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2050" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2062" text-anchor="end">6,940,293 ops/sec</text>
+  <text class="item-title" x="512" y="2020">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="2040">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2028" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2028" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2040" text-anchor="end">9,812,342 ops/sec</text>
+  <text class="entry-label" x="512" y="2062">Native</text>
+  <rect class="bar-track" x="572" y="2050" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2050" width="158.69" height="16" rx="4" />
+  <text class="value-label" x="944" y="2062" text-anchor="end">7,078,025 ops/sec</text>
+  <text class="item-title" x="56" y="2092">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="2112">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2100" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2100" width="216.95" height="16" rx="4" />
+  <text class="value-label" x="488" y="2112" text-anchor="end">245,138 ops/sec</text>
+  <text class="entry-label" x="56" y="2134">Native</text>
+  <rect class="bar-track" x="116" y="2122" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2122" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2134" text-anchor="end">248,589 ops/sec</text>
+  <text class="item-title" x="512" y="2092">4. decode</text>
+  <text class="entry-label" x="512" y="2112">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2100" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2100" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2112" text-anchor="end">4,939,834 ops/sec</text>
+  <text class="entry-label" x="512" y="2134">Native</text>
+  <rect class="bar-track" x="572" y="2122" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2122" width="218.62" height="16" rx="4" />
+  <text class="value-label" x="944" y="2134" text-anchor="end">4,908,900 ops/sec</text>
+  <text class="item-title" x="56" y="2164">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="2184">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2172" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2172" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2184" text-anchor="end">11,834,360 ops/sec</text>
+  <text class="entry-label" x="56" y="2206">Native</text>
+  <rect class="bar-track" x="116" y="2194" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2194" width="123.58" height="16" rx="4" />
+  <text class="value-label" x="488" y="2206" text-anchor="end">6,647,777 ops/sec</text>
+  <text class="item-title" x="512" y="2164">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="2184">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2172" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2172" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2184" text-anchor="end">314,672 ops/sec</text>
+  <text class="entry-label" x="512" y="2206">Native</text>
+  <rect class="bar-track" x="572" y="2194" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2194" width="167.57" height="16" rx="4" />
+  <text class="value-label" x="944" y="2206" text-anchor="end">239,684 ops/sec</text>
+  <text class="item-title" x="56" y="2236">7. encodeInto</text>
+  <text class="entry-label" x="56" y="2256">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2244" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2244" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2256" text-anchor="end">4,703,615 ops/sec</text>
+  <text class="entry-label" x="56" y="2278">Native</text>
+  <rect class="bar-track" x="116" y="2266" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2266" width="213.23" height="16" rx="4" />
+  <text class="value-label" x="488" y="2278" text-anchor="end">4,558,792 ops/sec</text>
+  <text class="item-title" x="512" y="2236">8. decode: Long</text>
+  <text class="entry-label" x="512" y="2256">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2244" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2244" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2256" text-anchor="end">400,179 ops/sec</text>
+  <text class="entry-label" x="512" y="2278">Native</text>
+  <rect class="bar-track" x="572" y="2266" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2266" width="213.64" height="16" rx="4" />
+  <text class="value-label" x="944" y="2278" text-anchor="end">388,618 ops/sec</text>
+  </g>
+  <g class="environment" data-environment="webkit">
+  <rect class="card" x="32" y="2320" width="936" height="342" rx="12" />
+  <text class="environment-title" x="56" y="2350">WebKit</text>
+  <line class="card-divider" x1="56" y1="2362" x2="944" y2="2362" />
+  <text class="item-title" x="56" y="2382">1. encode: Buffer reuse</text>
+  <text class="entry-label" x="56" y="2402">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2390" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2390" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2402" text-anchor="end">5,425,116 ops/sec</text>
+  <text class="entry-label" x="56" y="2424">Native</text>
+  <rect class="bar-track" x="116" y="2412" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2412" width="165.17" height="16" rx="4" />
+  <text class="value-label" x="488" y="2424" text-anchor="end">4,073,037 ops/sec</text>
+  <text class="item-title" x="512" y="2382">2. encode: Cache Hit</text>
+  <text class="entry-label" x="512" y="2402">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2390" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2390" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2402" text-anchor="end">20,652,754 ops/sec</text>
+  <text class="entry-label" x="512" y="2424">Native</text>
+  <rect class="bar-track" x="572" y="2412" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2412" width="41.88" height="16" rx="4" />
+  <text class="value-label" x="944" y="2424" text-anchor="end">3,931,366 ops/sec</text>
+  <text class="item-title" x="56" y="2454">3. encode: No Buffer</text>
+  <text class="entry-label" x="56" y="2474">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2462" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2462" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2474" text-anchor="end">754,317 ops/sec</text>
+  <text class="entry-label" x="56" y="2496">Native</text>
+  <rect class="bar-track" x="116" y="2484" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2484" width="216.75" height="16" rx="4" />
+  <text class="value-label" x="488" y="2496" text-anchor="end">743,186 ops/sec</text>
+  <text class="item-title" x="512" y="2454">4. decode</text>
+  <text class="entry-label" x="512" y="2474">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2462" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2462" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2474" text-anchor="end">5,312,974 ops/sec</text>
+  <text class="entry-label" x="512" y="2496">Native</text>
+  <rect class="bar-track" x="572" y="2484" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2484" width="207.11" height="16" rx="4" />
+  <text class="value-label" x="944" y="2496" text-anchor="end">5,001,757 ops/sec</text>
+  <text class="item-title" x="56" y="2526">5. countBytes: Short</text>
+  <text class="entry-label" x="56" y="2546">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2534" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2534" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2546" text-anchor="end">27,867,373 ops/sec</text>
+  <text class="entry-label" x="56" y="2568">Native</text>
+  <rect class="bar-track" x="116" y="2556" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2556" width="31.7" height="16" rx="4" />
+  <text class="value-label" x="488" y="2568" text-anchor="end">4,015,876 ops/sec</text>
+  <text class="item-title" x="512" y="2526">6. countBytes: Long</text>
+  <text class="entry-label" x="512" y="2546">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2534" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2534" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2546" text-anchor="end">1,527,499 ops/sec</text>
+  <text class="entry-label" x="512" y="2568">Native</text>
+  <rect class="bar-track" x="572" y="2556" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2556" width="102.76" height="16" rx="4" />
+  <text class="value-label" x="944" y="2568" text-anchor="end">713,492 ops/sec</text>
+  <text class="item-title" x="56" y="2598">7. encodeInto</text>
+  <text class="entry-label" x="56" y="2618">FastUtf8</text>
+  <rect class="bar-track" x="116" y="2606" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="116" y="2606" width="217.69" height="16" rx="4" />
+  <text class="value-label" x="488" y="2618" text-anchor="end">6,677,950 ops/sec</text>
+  <text class="entry-label" x="56" y="2640">Native</text>
+  <rect class="bar-track" x="116" y="2628" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="116" y="2628" width="220" height="16" rx="4" />
+  <text class="value-label" x="488" y="2640" text-anchor="end">6,748,708 ops/sec</text>
+  <text class="item-title" x="512" y="2598">8. decode: Long</text>
+  <text class="entry-label" x="512" y="2618">FastUtf8</text>
+  <rect class="bar-track" x="572" y="2606" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-fast" x="572" y="2606" width="218.3" height="16" rx="4" />
+  <text class="value-label" x="944" y="2618" text-anchor="end">182,354 ops/sec</text>
+  <text class="entry-label" x="512" y="2640">Native</text>
+  <rect class="bar-track" x="572" y="2628" width="220" height="16" rx="4" />
+  <rect class="bar-fill bar-native" x="572" y="2628" width="220" height="16" rx="4" />
+  <text class="value-label" x="944" y="2640" text-anchor="end">183,771 ops/sec</text>
+  </g>
+</svg>
