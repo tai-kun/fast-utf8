@@ -45,12 +45,6 @@ class FastUtf8ClientBase extends FastUtf8Base {
   }
 }
 
-class FastUtf8CountBytesBrowser extends FastUtf8ClientBase {
-  protected override countBytesUncached(input: string): number {
-    return countBytesBrowser(input);
-  }
-}
-
 class FastUtf8CountBytesEncodeInto extends FastUtf8ClientBase {
   protected override countBytesUncached(input: string): number {
     const threshold = browserStrategy.countBytesEncodeIntoThreshold;
@@ -68,7 +62,7 @@ class FastUtf8CountBytesEncodeInto extends FastUtf8ClientBase {
 // V8 の JIT インライン化を阻害して countBytes の hot path が遅くなるため、戦略分岐はモジュール初期化時に選択します。
 const FastUtf8Impl: typeof FastUtf8ClientBase =
   browserStrategy.countBytesEncodeIntoThreshold === undefined
-    ? FastUtf8CountBytesBrowser
+    ? FastUtf8ClientBase
     : FastUtf8CountBytesEncodeInto;
 
 /**

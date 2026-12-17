@@ -8,7 +8,7 @@ export default defineConfig(
       exclude: ["tests/**/*.client.test.ts"],
       include: ["tests/**/*.test.ts"],
       coverage: {
-        exclude: ["src/index.ts"],
+        exclude: ["src/index.ts", "src/fast-utf8.client.ts", "src/_browser-strategy.client.ts"],
         include: ["src/**/*.ts"],
         reportsDirectory: "./coverage/node",
       },

@@ -8,7 +8,12 @@ export default defineConfig(
       exclude: ["tests/**/*.client.test.ts", "tests/**/*.node.test.ts"],
       include: ["tests/**/*.test.ts"],
       coverage: {
-        exclude: ["src/index.ts"],
+        exclude: [
+          "src/index.ts",
+          "src/fast-utf8.client.ts",
+          "src/_browser-strategy.client.ts",
+          "src/_buffer-fast-utf8-base.server.ts",
+        ],
         include: ["src/**/*.ts"],
         provider: "istanbul",
         reportsDirectory: "./coverage/bun",
