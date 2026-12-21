@@ -1,5 +1,17 @@
 # Changelog
 
+## fast-utf8@0.1.1
+
+### ドキュメント
+
+- fast-utf8 のスキルを追加 (#6) ([c93f5f4](https://github.com/tai-kun/fast-utf8/commit/c93f5f4f5f487a56f53fec73a54a54a8f73ddba7))
+
+### その他
+
+- 依存関係とツール・スキルを更新 (#5) ([83cbb2b](https://github.com/tai-kun/fast-utf8/commit/83cbb2bea1f1c95ca71a8c993fce80331b6f1ddb))
+
+**Full Changelog**: https://github.com/tai-kun/fast-utf8/compare/fast-utf8@0.1.0...fast-utf8@0.1.1
+
 ## fast-utf8@0.1.0
 
 ### バグ修正
