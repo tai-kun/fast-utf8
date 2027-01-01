@@ -1,4 +1,3 @@
-// oxlint-disable no-console
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
