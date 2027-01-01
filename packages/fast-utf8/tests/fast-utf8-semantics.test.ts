@@ -1,5 +1,7 @@
 import { test, describe } from "vite-plus/test";
 
+import type { ICacheMap } from "../src/_types.js";
+import { toUint8Array } from "../src/_utf8-codec.js";
 import { FastUtf8 } from "../src/fast-utf8.client.js";
 
 function encodeReference(input: string): Uint8Array {
@@ -24,6 +26,15 @@ describe("countBytes の境界", () => {
     ["上位サロゲートの連続", "\uD800\uD800", 6],
     ["下位サロゲートの連続", "\uDC00\uDC00", 6],
     ["サロゲートペアと孤立サロゲートの混在", "\uD83D\uDE00\uD800a\uDC00", 11],
+    ["1 バイト境界の最大 (U+007F)", "\u007F", 1],
+    ["2 バイト境界の最小 (U+0080)", "\u0080", 2],
+    ["2 バイト境界の最大 (U+07FF)", "\u07FF", 2],
+    ["3 バイト境界の最小 (U+0800)", "\u0800", 3],
+    ["サロゲートペア最小 (U+D800 U+DC00)", "\uD800\uDC00", 4],
+    ["サロゲートペア最大 (U+DBFF U+DFFF)", "\uDBFF\uDFFF", 4],
+    ["上位サロゲート直前 + 下位サロゲート (U+D7FF U+DC00)", "\uD7FF\uDC00", 6],
+    ["上位サロゲート最大 + 下位サロゲート直後 (U+DBFF U+E000)", "\uDBFF\uE000", 6],
+    ["上位サロゲート最大 + 下位サロゲート直前 (U+DBFF U+DBFF)", "\uDBFF\uDBFF", 6],
   ])("%s を正しく数える", ([_label, input, expected], { expect }) => {
     // 準備
     const sut = new FastUtf8({ caching: false });
@@ -118,6 +129,24 @@ describe("isValidUtf8 の境界", () => {
     ["4 バイト列の 1 バイト欠落", [0xf0, 0x90, 0x80], false],
     ["4 バイト列の 2 バイト目不正", [0xf1, 0x7f, 0x80, 0x80], false],
     ["4 バイト列の 3 バイト目不正", [0xf1, 0x80, 0x7f, 0x80], false],
+    ["3 バイト E0 第 2 バイト上限 (0xBF)", [0xe0, 0xbf, 0x80], true],
+    ["3 バイト E0 第 2 バイト超過 (0xC0)", [0xe0, 0xc0, 0x80], false],
+    ["3 バイト E1 最小", [0xe1, 0x80, 0x80], true],
+    ["3 バイト EC 最大", [0xec, 0xbf, 0xbf], true],
+    ["3 バイト ED 第 2 バイト下限 (0x80)", [0xed, 0x80, 0x80], true],
+    ["3 バイト ED 第 2 バイト未満 (0x7F)", [0xed, 0x7f, 0x80], false],
+    ["4 バイト F0 第 2 バイト上限 (0xBF)", [0xf0, 0xbf, 0x80, 0x80], true],
+    ["4 バイト F0 第 2 バイト超過 (0xC0)", [0xf0, 0xc0, 0x80, 0x80], false],
+    ["4 バイト F1 最小", [0xf1, 0x80, 0x80, 0x80], true],
+    ["4 バイト F3 最大", [0xf3, 0xbf, 0xbf, 0xbf], true],
+    ["4 バイト F4 第 2 バイト下限 (0x80)", [0xf4, 0x80, 0x80, 0x80], true],
+    ["4 バイト F4 第 2 バイト未満 (0x7F)", [0xf4, 0x7f, 0x80, 0x80], false],
+    [
+      "ASCII 8 バイト境界の直後に不正バイト",
+      [0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x80],
+      false,
+    ],
+    ["ASCII 9 バイト境界で正常終了", [0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61], true],
     ["4 バイト列の 4 バイト目不正", [0xf1, 0x80, 0x80, 0x7f], false],
     ["不正なバイトの後に正しい並び", [0xff, 0xe3, 0x81, 0x82], false],
   ])("%s を判定する", ([_label, values, expected], { expect }) => {
@@ -348,5 +377,132 @@ describe("encodeInto の境界とキャッシュ分離", () => {
 
     // 検証
     expect(cached).toStrictEqual(encodeReference(source));
+  });
+});
+
+describe("キャッシュ・バッファー・既定オプションの境界", () => {
+  test("既定オプションは strict=false、caching=true である", ({ expect }) => {
+    const sut = new FastUtf8();
+    expect(sut.strict).toBe(false);
+    expect(sut.caching).toBe(true);
+    expect(sut.decode(new Uint8Array([0xff]))).toBe("\uFFFD");
+  });
+
+  test("toUint8Array は純粋な Uint8Array をコピーせず同一参照のまま返す", ({ expect }) => {
+    const raw = new Uint8Array([0x61, 0x62]);
+    expect(toUint8Array(raw)).toBe(raw);
+  });
+
+  test("clearCache はキャッシュを空にし、countBytes もキャッシュを参照する", ({ expect }) => {
+    let clears = 0;
+    const store = new Map<string, Uint8Array<ArrayBuffer>>();
+    const cacheMap: ICacheMap = {
+      get(key) {
+        return store.get(key);
+      },
+      set(key, value) {
+        store.set(key, value);
+      },
+      clear() {
+        clears += 1;
+        store.clear();
+      },
+      maxCacheSize: 4,
+    };
+    const sut = new FastUtf8({ cacheMap });
+
+    // ちょうど maxCacheSize (4 バイト) はキャッシュされ、5 バイトはキャッシュされない
+    sut.encode("abcd");
+    expect(store.has("abcd")).toBe(true);
+    sut.encode("abcde");
+    expect(store.has("abcde")).toBe(false);
+
+    // countBytes はキャッシュ値を返す
+    store.set("fake", new Uint8Array(9));
+    expect(sut.countBytes("fake")).toBe(9);
+
+    // clearCache でクリアされる
+    sut.clearCache();
+    expect(clears).toBe(1);
+    expect(store.size).toBe(0);
+  });
+
+  test("caching=false のとき encode・encodeInto はキャッシュを読み書きしない", ({ expect }) => {
+    let gets = 0;
+    let sets = 0;
+    const cacheMap: ICacheMap = {
+      get() {
+        gets += 1;
+        return new Uint8Array([0x7a]);
+      },
+      set() {
+        sets += 1;
+      },
+      clear() {},
+      maxCacheSize: 16,
+    };
+    const sut = new FastUtf8({
+      caching: false,
+      cacheMap,
+    });
+
+    expect(sut.encode("abc")).toStrictEqual(encodeReference("abc"));
+    sut.encodeInto("abc", new Uint8Array(8));
+
+    expect(gets).toBe(0);
+    expect(sets).toBe(0);
+  });
+
+  test("encodeInto は maxCacheSize を超える結果をキャッシュしない", ({ expect }) => {
+    let sets = 0;
+    const cacheMap: ICacheMap = {
+      get() {
+        return undefined;
+      },
+      set() {
+        sets += 1;
+      },
+      clear() {},
+      maxCacheSize: 3,
+    };
+    const sut = new FastUtf8({
+      caching: true,
+      cacheMap,
+    });
+
+    sut.encodeInto("abcd", new Uint8Array(8));
+    expect(sets).toBe(0);
+
+    sut.encodeInto("abc", new Uint8Array(8));
+    expect(sets).toBe(1);
+  });
+
+  test("unsafeBuffer 指定時は safeLength 以下で外部バッファーを再利用し、超過時は上書きしない", ({
+    expect,
+  }) => {
+    const unsafeBuffer = new Uint8Array(6); // safeLength = 2
+    const sut = new FastUtf8({
+      caching: false,
+      unsafeBuffer,
+    });
+
+    // safeLength ちょうど (2 文字) は unsafeBuffer に書き込まれる
+    const r1 = sut.encode("ab");
+    expect(r1).toStrictEqual(encodeReference("ab"));
+    expect(unsafeBuffer[0]).toBe(0x61);
+    expect(unsafeBuffer[1]).toBe(0x62);
+
+    // safeLength 超過 (3 文字) は unsafeBuffer を使わない
+    unsafeBuffer.fill(0x55);
+    const r2 = sut.encode("cde");
+    expect(r2).toStrictEqual(encodeReference("cde"));
+    expect(unsafeBuffer[0]).toBe(0x55);
+
+    // clone() も unsafeBuffer を引き継ぐ
+    const cloned = sut.clone();
+    const r3 = cloned.encode("xy");
+    expect(r3).toStrictEqual(encodeReference("xy"));
+    expect(unsafeBuffer[0]).toBe(0x78);
+    expect(unsafeBuffer[1]).toBe(0x79);
   });
 });

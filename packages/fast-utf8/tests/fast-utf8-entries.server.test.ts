@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 
-import { test, describe } from "vite-plus/test";
+import { vi, test, describe } from "vite-plus/test";
 
 import { FastUtf8 as BunFastUtf8, LatestOneCacheMap as BunCacheMap } from "../src/fast-utf8.bun.js";
 import type {
@@ -376,4 +376,65 @@ describe("各ランタイムエントリーの公開 API", () => {
       });
     });
   }
+});
+
+describe("ブラウザ戦略とクライアント分岐（navigator スタブ検証）", () => {
+  test("navigator 未定義・非文字列 userAgent では unknown 戦略になる", async ({ expect }) => {
+    try {
+      vi.stubGlobal("navigator", undefined);
+      vi.resetModules();
+      const mod1 = await import("../src/_browser-strategy.client.js");
+      expect(mod1.browserStrategy.engine).toBe("unknown");
+
+      vi.stubGlobal("navigator", { userAgent: 123 });
+      vi.resetModules();
+      const mod2 = await import("../src/_browser-strategy.client.js");
+      expect(mod2.browserStrategy.engine).toBe("unknown");
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
+  test("Firefox UA では direct エンコードと閾値以上の countBytesEncodeInto が動作する", async ({
+    expect,
+  }) => {
+    const firefoxUa =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0";
+    try {
+      vi.stubGlobal("navigator", { userAgent: firefoxUa });
+      vi.resetModules();
+      const { FastUtf8: FirefoxFastUtf8 } = await import("../src/fast-utf8.client.js");
+      const sut = new FirefoxFastUtf8({ caching: false });
+
+      expect(sut.encode("hello")).toStrictEqual(encodeReference("hello"));
+      // 閾値未満 (1023)・ちょうど (1024)・保持上限ちょうど (21845)・保持上限超過 (21846)
+      for (const len of [1023, 1024, 21_845, 21_846]) {
+        const s = "あ".repeat(len);
+        expect(sut.countBytes(s)).toBe(len * 3);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
+  test("WebKit UA では閾値 512 以上で countBytesEncodeInto が動作する", async ({ expect }) => {
+    const safariUa =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15";
+    try {
+      vi.stubGlobal("navigator", { userAgent: safariUa });
+      vi.resetModules();
+      const { FastUtf8: SafariFastUtf8 } = await import("../src/fast-utf8.client.js");
+      const sut = new SafariFastUtf8({ caching: false });
+
+      for (const len of [511, 512, 21_846]) {
+        const s = "あ".repeat(len);
+        expect(sut.countBytes(s)).toBe(len * 3);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
 });
