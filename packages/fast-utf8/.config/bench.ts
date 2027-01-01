@@ -1,4 +1,3 @@
-// oxlint-disable no-console
 import { spawnSync } from "node:child_process";
 import { mkdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
